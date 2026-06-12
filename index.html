@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camp Flip Flop — Home Search Command Center</title>
+<style>
+:root {
+  --green: #22c55e; --green-light: #dcfce7; --green-dark: #15803d;
+  --yellow: #f59e0b; --yellow-light: #fef3c7; --yellow-dark: #b45309;
+  --orange: #f97316; --orange-light: #ffedd5; --orange-dark: #c2410c;
+  --red: #ef4444; --red-light: #fee2e2; --red-dark: #b91c1c;
+  --blue: #3b82f6; --blue-light: #dbeafe; --blue-dark: #1d4ed8;
+  --purple: #8b5cf6; --purple-light: #ede9fe;
+  --teal: #14b8a6; --teal-light: #ccfbf1;
+  --gray: #6b7280; --gray-light: #f9fafb; --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb; --gray-300: #d1d5db; --gray-700: #374151;
+  --navy: #1e3a5f;
+  --bg: #f8fafc; --card: #ffffff;
+  --radius: 12px; --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,.12);
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--gray-700); font-size: 14px; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── LAYOUT ─────────────────────────────── */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── HEADER ─────────────────────────────── */
+.header {
+  background: linear-gradient(135deg, var(--navy) 0%, #2563eb 100%);
+  color: #fff; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; height: 64px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,.2);
+}
+.header-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+.header-brand .emoji { font-size: 26px; }
+.header-sub { font-size: 11px; opacity: .75; font-weight: 400; }
+.header-actions { display: flex; gap: 8px; }
+
+/* ── NAV TABS ───────────────────────────── */
+.nav-tabs {
+  background: var(--card); border-bottom: 2px solid var(--gray-200);
+  display: flex; gap: 0; padding: 0 24px; overflow-x: auto;
+}
+.tab-btn {
+  padding: 14px 18px; font-size: 13px; font-weight: 500;
+  border: none; background: none; cursor: pointer;
+  color: var(--gray); border-bottom: 2px solid transparent; margin-bottom: -2px;
+  white-space: nowrap; transition: all .15s;
+}
+.tab-btn:hover { color: var(--navy); }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+/* ── MAIN CONTENT ───────────────────────── */
+.main { flex: 1; padding: 24px; max-width: 1400px; margin: 0 auto; width: 100%; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── BUTTONS ────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  border: none; cursor: pointer; font-size: 13px; font-weight: 500;
+  transition: all .15s;
+}
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-success { background: var(--green); color: #fff; }
+.btn-success:hover { background: var(--green-dark); }
+.btn-ghost { background: transparent; color: var(--gray); border: 1px solid var(--gray-300); }
+.btn-ghost:hover { background: var(--gray-100); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* ── CARDS ──────────────────────────────── */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px;
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-title { font-size: 15px; font-weight: 600; color: var(--navy); }
+
+/* ── BADGES ─────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  letter-spacing: .3px; text-transform: uppercase;
+}
+.badge-exceptional { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.badge-priority { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+.badge-strong { background: var(--teal-light); color: #0f766e; border: 1px solid #99f6e4; }
+.badge-possible { background: var(--yellow-light); color: var(--yellow-dark); border: 1px solid #fde68a; }
+.badge-weak { background: var(--orange-light); color: var(--orange-dark); border: 1px solid #fed7aa; }
+.badge-eliminated { background: var(--red-light); color: var(--red-dark); border: 1px solid #fecaca; }
+.badge-research { background: var(--purple-light); color: #6d28d9; border: 1px solid #ddd6fe; }
+
+/* ── STAT GRID ──────────────────────────── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--card); border-radius: var(--radius); padding: 18px;
+  box-shadow: var(--shadow); text-align: center;
+}
+.stat-num { font-size: 36px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 12px; color: var(--gray); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+.stat-green .stat-num { color: var(--green-dark); }
+.stat-blue .stat-num { color: var(--blue-dark); }
+.stat-red .stat-num { color: var(--red-dark); }
+.stat-yellow .stat-num { color: var(--yellow-dark); }
+.stat-purple .stat-num { color: #6d28d9; }
+
+/* ── PROPERTY CARD (grid view) ──────────── */
+.props-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+.prop-card {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow: hidden; transition: box-shadow .15s;
+  border-top: 4px solid var(--gray-300);
+}
+.prop-card:hover { box-shadow: var(--shadow-lg); }
+.prop-card.status-exceptional { border-top-color: var(--green); }
+.prop-card.status-priority { border-top-color: var(--blue); }
+.prop-card.status-strong { border-top-color: var(--teal); }
+.prop-card.status-possible { border-top-color: var(--yellow); }
+.prop-card.status-weak { border-top-color: var(--orange); }
+.prop-card.status-eliminated { border-top-color: var(--red); opacity: .75; }
+.prop-card.status-research { border-top-color: var(--purple); }
+
+.prop-card-header { padding: 16px 16px 10px; display: flex; justify-content: space-between; align-items: flex-start; }
+.prop-name { font-size: 15px; font-weight: 700; color: var(--navy); }
+.prop-location { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.prop-price { font-size: 15px; font-weight: 700; color: var(--green-dark); }
+
+.prop-card-body { padding: 0 16px 12px; }
+.prop-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.pill {
+  font-size: 11px; padding: 2px 8px; border-radius: 20px;
+  background: var(--gray-100); color: var(--gray-700);
+}
+.pill-pass { background: var(--green-light); color: var(--green-dark); }
+.pill-fail { background: var(--red-light); color: var(--red-dark); }
+.pill-warn { background: var(--yellow-light); color: var(--yellow-dark); }
+
+.prop-score-bar { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+.score-bar-track { flex: 1; height: 6px; background: var(--gray-200); border-radius: 3px; overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 3px; transition: width .3s; }
+.score-val { font-size: 13px; font-weight: 700; min-width: 36px; text-align: right; }
+
+.prop-rec { font-size: 12px; color: var(--gray-700); background: var(--gray-100); padding: 8px 10px; border-radius: var(--radius-sm); margin: 8px 0; line-height: 1.5; }
+.prop-next { font-size: 12px; color: var(--blue); font-style: italic; display: flex; align-items: center; gap: 4px; }
+
+.prop-card-footer {
+  padding: 10px 16px; border-top: 1px solid var(--gray-200);
+  display: flex; gap: 6px; justify-content: flex-end;
+}
+
+/* ── SCORE COLOR UTIL ───────────────────── */
+.score-fill-exceptional { background: var(--green); }
+.score-fill-priority { background: var(--blue); }
+.score-fill-strong { background: var(--teal); }
+.score-fill-possible { background: var(--yellow); }
+.score-fill-weak { background: var(--orange); }
+.score-fill-eliminated { background: var(--red); }
+.score-fill-research { background: var(--purple); }
+
+/* ── FILTERS BAR ────────────────────────── */
+.filters-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+.filter-btn {
+  padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--gray-300);
+  background: var(--card); cursor: pointer; font-size: 12px; font-weight: 500;
+  transition: all .15s; color: var(--gray-700);
+}
+.filter-btn.active { border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); }
+.filter-btn:hover { border-color: var(--blue); }
+
+/* ── DASHBOARD SECTIONS ─────────────────── */
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 800px) { .dash-grid { grid-template-columns: 1fr; } }
+
+.top5-list { display: flex; flex-direction: column; gap: 8px; }
+.top5-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: var(--radius-sm); background: var(--gray-100);
+  cursor: pointer; transition: background .15s;
+}
+.top5-item:hover { background: var(--blue-light); }
+.top5-rank {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--navy);
+  color: #fff; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.top5-info { flex: 1; }
+.top5-name { font-size: 13px; font-weight: 600; }
+.top5-sub { font-size: 11px; color: var(--gray); }
+.top5-score { font-size: 16px; font-weight: 700; }
+
+.env-flags { display: flex; flex-direction: column; gap: 6px; }
+.env-flag-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); }
+.env-flag-high { background: var(--red-light); }
+.env-flag-medium { background: var(--yellow-light); }
+.env-flag-low { background: var(--green-light); }
+.env-flag-unknown { background: var(--gray-100); }
+
+/* ── MODAL ──────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  z-index: 200; display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto;
+}
+.modal-header {
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--gray-200);
+  display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card); z-index: 1;
+}
+.modal-title { font-size: 17px; font-weight: 700; color: var(--navy); }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--gray); line-height: 1; }
+.modal-body { padding: 20px 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--gray-200); display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ── FORM ───────────────────────────────── */
+.form-section { margin-bottom: 24px; }
+.form-section-title {
+  font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--gray); border-bottom: 1px solid var(--gray-200); padding-bottom: 8px; margin-bottom: 14px;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.full { grid-column: 1/-1; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--gray-700); }
+.form-input, .form-select, .form-textarea {
+  padding: 8px 10px; border: 1.5px solid var(--gray-300); border-radius: var(--radius-sm);
+  font-size: 13px; font-family: var(--font); transition: border-color .15s;
+  background: var(--card); color: var(--gray-700);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none; border-color: var(--blue);
+}
+.form-textarea { resize: vertical; min-height: 64px; }
+
+/* ── PASS/FAIL GRID ─────────────────────── */
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.pf-item {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  border-radius: var(--radius-sm); border: 1.5px solid var(--gray-200);
+}
+.pf-item.pass { border-color: var(--green); background: var(--green-light); }
+.pf-item.fail { border-color: var(--red); background: var(--red-light); }
+.pf-item.unknown { border-color: var(--gray-300); background: var(--gray-100); }
+.pf-icon { font-size: 16px; flex-shrink: 0; }
+.pf-label { font-size: 12px; font-weight: 500; }
+
+/* ── SCORING TABLE ──────────────────────── */
+.score-table { width: 100%; border-collapse: collapse; }
+.score-table th, .score-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--gray-200); font-size: 13px; }
+.score-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--gray); background: var(--gray-100); }
+.score-table tr:last-child td { border-bottom: none; }
+.score-table tr:hover td { background: var(--gray-100); }
+.score-star { color: var(--yellow); }
+
+/* ── ENV SCREENING ──────────────────────── */
+.env-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.env-item {
+  padding: 12px; border-radius: var(--radius-sm); text-align: center;
+  border: 1.5px solid var(--gray-200);
+}
+.env-item.risk-low { border-color: var(--green); background: var(--green-light); }
+.env-item.risk-medium { border-color: var(--yellow); background: var(--yellow-light); }
+.env-item.risk-high { border-color: var(--red); background: var(--red-light); }
+.env-item.risk-unknown { border-color: var(--gray-300); background: var(--gray-100); }
+.env-icon { font-size: 24px; margin-bottom: 4px; }
+.env-name { font-size: 12px; font-weight: 600; }
+.env-val { font-size: 11px; color: var(--gray); }
+
+/* ── NOTES ──────────────────────────────── */
+.notes-list { display: flex; flex-direction: column; gap: 12px; }
+.note-item { background: var(--card); border-radius: var(--radius-sm); box-shadow: var(--shadow); padding: 14px 16px; }
+.note-meta { font-size: 11px; color: var(--gray); margin-bottom: 6px; }
+.note-text { font-size: 13px; line-height: 1.6; }
+
+/* ── EMPTY STATE ────────────────────────── */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--gray); }
+.empty-state .emoji { font-size: 48px; display: block; margin-bottom: 12px; }
+.empty-state h3 { font-size: 17px; color: var(--gray-700); margin-bottom: 6px; }
+
+/* ── PROGRESS CIRCLES ───────────────────── */
+.prog-circle { position: relative; display: inline-block; }
+.prog-circle svg { transform: rotate(-90deg); }
+.prog-circle .prog-text {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 700; color: var(--navy);
+}
+.prog-circle .prog-sub { font-size: 10px; color: var(--gray); }
+
+/* ── RESPONSIVE TWEAKS ──────────────────── */
+@media (max-width: 600px) {
+  .main { padding: 12px; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .props-grid { grid-template-columns: 1fr; }
+}
+
+/* ── TOOLTIP ────────────────────────────── */
+[data-tip] { position: relative; cursor: help; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: var(--gray-700); color: #fff; padding: 4px 8px; border-radius: 5px;
+  font-size: 11px; white-space: nowrap; z-index: 99;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <span class="emoji">🏡</span>
+    <div>
+      <div>Camp Flip Flop</div>
+      <div class="header-sub">Home Search Command Center</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Add Property</button>
+    <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Export</button>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs">
+  <button class="tab-btn active" data-tab="dashboard">🏠 Dashboard</button>
+  <button class="tab-btn" data-tab="tracker">📋 Property Tracker</button>
+  <button class="tab-btn" data-tab="dealbreakers">✅ Dealbreakers</button>
+  <button class="tab-btn" data-tab="scoring">⭐ Scoring</button>
+  <button class="tab-btn" data-tab="environmental">🌿 Environmental</button>
+  <button class="tab-btn" data-tab="notes">📝 Research Notes</button>
+  <button class="tab-btn" data-tab="favorites">❤️ Favorites</button>
+  <button class="tab-btn" data-tab="eliminated">🚫 Eliminated</button>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ═══════════════════════════════════════ DASHBOARD ═══ -->
+  <div id="tab-dashboard" class="tab-panel active">
+    <div style="margin-bottom:24px;">
+      <h1 style="font-size:22px;font-weight:700;color:var(--navy);margin-bottom:4px;">Welcome to Camp Flip Flop 🏊</h1>
+      <p style="color:var(--gray);font-size:13px;">Your personal command center for finding the perfect lakefront second home in the Southeast.</p>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stat-grid" id="dash-stats"></div>
+
+    <!-- MAIN DASH GRID -->
+    <div class="dash-grid">
+      <!-- Top 5 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🏆 Top Candidates by Score</span>
+          <button class="btn btn-ghost btn-sm" onclick="showTab('tracker')">View All →</button>
+        </div>
+        <div id="dash-top5" class="top5-list"></div>
+      </div>
+
+      <!-- Category Leaders -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">🎯 Category Leaders</span></div>
+        <div id="dash-leaders"></div>
+      </div>
+
+      <!-- Environmental Flags -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">⚠️ Environmental Risk Summary</span></div>
+        <div id="dash-env" class="env-flags"></div>
+      </div>
+
+      <!-- Research Needed -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">🔍 Needs Research</span></div>
+        <div id="dash-research" class="top5-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ TRACKER ═══ -->
+  <div id="tab-tracker" class="tab-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <h2 style="font-size:18px;font-weight:700;color:var(--navy);">Property Tracker</h2>
+      <button class="btn btn-primary" onclick="openAddModal()">+ Add Property</button>
+    </div>
+    <div class="filters-bar" id="tracker-filters">
+      <span style="font-size:12px;color:var(--gray);font-weight:500;">Filter:</span>
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="exceptional">⭐ Exceptional</button>
+      <button class="filter-btn" data-filter="priority">🔵 Priority</button>
+      <button class="filter-btn" data-filter="strong">🟢 Strong</button>
+      <button class="filter-btn" data-filter="possible">🟡 Possible</button>
+      <button class="filter-btn" data-filter="research">🔍 Needs Research</button>
+      <button class="filter-btn" data-filter="eliminated">🚫 Eliminated</button>
+    </div>
+    <div class="props-grid" id="props-grid"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ DEALBREAKERS ═══ -->
+  <div id="tab-dealbreakers" class="tab-panel">
+    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px;">Dealbreaker Checklist</h2>
+    <p style="color:var(--gray);font-size:13px;margin-bottom:20px;">A single failure on any of these automatically eliminates a property from consideration.</p>
+    <div id="db-select-wrap" style="margin-bottom:16px;">
+      <label class="form-label">Select Property to Review: </label>
+      <select class="form-select" id="db-prop-select" onchange="renderDealbreakers()" style="margin-left:8px;max-width:300px;"></select>
+    </div>
+    <div id="db-content"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ SCORING ═══ -->
+  <div id="tab-scoring" class="tab-panel">
+    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px;">Scoring Model</h2>
+    <p style="color:var(--gray);font-size:13px;margin-bottom:20px;">Camp Flip Flop Fit Score — weighted 1–5 ratings across 16 categories.</p>
+    <div style="margin-bottom:16px;">
+      <select class="form-select" id="score-prop-select" onchange="renderScoring()" style="max-width:300px;"></select>
+    </div>
+    <div id="score-content"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ ENVIRONMENTAL ═══ -->
+  <div id="tab-environmental" class="tab-panel">
+    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px;">Environmental Screening</h2>
+    <p style="color:var(--gray);font-size:13px;margin-bottom:20px;">Health, safety, and environmental risk assessment for each property.</p>
+    <div id="env-content"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ NOTES ═══ -->
+  <div id="tab-notes" class="tab-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 style="font-size:18px;font-weight:700;color:var(--navy);">Research Notes</h2>
+      <button class="btn btn-primary" onclick="openNoteModal()">+ Add Note</button>
+    </div>
+    <div id="notes-list" class="notes-list"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ FAVORITES ═══ -->
+  <div id="tab-favorites" class="tab-panel">
+    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:16px;">❤️ Saved Favorites</h2>
+    <div class="props-grid" id="favorites-grid"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ ELIMINATED ═══ -->
+  <div id="tab-eliminated" class="tab-panel">
+    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:16px;">🚫 Eliminated Properties</h2>
+    <p style="color:var(--gray);font-size:13px;margin-bottom:20px;">Properties that failed one or more dealbreakers.</p>
+    <div class="props-grid" id="eliminated-grid"></div>
+  </div>
+
+</main>
+</div><!-- .app -->
+
+<!-- ═══════════════ ADD / EDIT MODAL ═══════════════ -->
+<div class="modal-overlay" id="prop-modal">
+<div class="modal">
+  <div class="modal-header">
+    <span class="modal-title" id="modal-title">Add Property</span>
+    <button class="modal-close" onclick="closeModal('prop-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <input type="hidden" id="edit-id">
+
+    <!-- BASIC INFO -->
+    <div class="form-section">
+      <div class="form-section-title">Basic Info</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Property Name</label><input class="form-input" id="f-name" placeholder="e.g. Smith Mountain Lake Retreat"></div>
+        <div class="form-group"><label class="form-label">Community / Neighborhood</label><input class="form-input" id="f-community"></div>
+        <div class="form-group"><label class="form-label">City</label><input class="form-input" id="f-city"></div>
+        <div class="form-group"><label class="form-label">State</label>
+          <select class="form-select" id="f-state">
+            <option value="">Select...</option>
+            <option>Virginia</option><option>North Carolina</option><option>South Carolina</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Listing Price</label><input class="form-input" id="f-price" placeholder="$0" type="text"></div>
+        <div class="form-group"><label class="form-label">HOA (monthly)</label><input class="form-input" id="f-hoa" placeholder="$0/mo" type="text"></div>
+        <div class="form-group full"><label class="form-label">Listing URL</label><input class="form-input" id="f-url" placeholder="https://..."></div>
+      </div>
+    </div>
+
+    <!-- HOME DETAILS -->
+    <div class="form-section">
+      <div class="form-section-title">Home Details</div>
+      <div class="form-grid-3">
+        <div class="form-group"><label class="form-label">Bedrooms</label><input class="form-input" id="f-beds" type="number" min="0"></div>
+        <div class="form-group"><label class="form-label">Bathrooms</label><input class="form-input" id="f-baths" type="number" min="0" step=".5"></div>
+        <div class="form-group"><label class="form-label">Sq Footage</label><input class="form-input" id="f-sqft" type="number"></div>
+        <div class="form-group"><label class="form-label">Lot Size (acres)</label><input class="form-input" id="f-lot" type="number" step=".1"></div>
+        <div class="form-group"><label class="form-label">Garage</label>
+          <select class="form-select" id="f-garage">
+            <option value="">Select...</option>
+            <option>2-car oversized</option><option>3-car</option><option>4-car</option><option>1-car</option><option>None</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Pool Status</label>
+          <select class="form-select" id="f-pool">
+            <option value="">Select...</option>
+            <option>Existing in-ground</option><option>Pool feasible</option><option>No pool / not feasible</option><option>Unknown</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Tankless Water Heater</label>
+          <select class="form-select" id="f-tankless">
+            <option value="">Select...</option>
+            <option>Yes</option><option>No</option><option>Unknown</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Fiber Internet</label>
+          <select class="form-select" id="f-fiber">
+            <option value="">Select...</option>
+            <option>Available</option><option>Not available</option><option>Unknown</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- WATER ACCESS -->
+    <div class="form-section">
+      <div class="form-section-title">Water Access</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Waterfront / Lake Access</label>
+          <select class="form-select" id="f-waterfront">
+            <option value="">Select...</option>
+            <option>Direct waterfront</option><option>Water view</option><option>Community lake access</option><option>None</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Dock / Boathouse</label>
+          <select class="form-select" id="f-dock">
+            <option value="">Select...</option>
+            <option>Private dock existing</option><option>Boathouse existing</option><option>Dock potential</option><option>Community dock</option><option>None</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Lake / Water Body</label><input class="form-input" id="f-lake" placeholder="e.g. Smith Mountain Lake"></div>
+        <div class="form-group"><label class="form-label">Deep Water Access</label>
+          <select class="form-select" id="f-deepwater">
+            <option value="">Select...</option>
+            <option>Yes</option><option>No</option><option>Unknown</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISTANCES -->
+    <div class="form-section">
+      <div class="form-section-title">Distance Checks (driving hours)</div>
+      <div class="form-grid-3">
+        <div class="form-group"><label class="form-label">To Beach (hrs)</label><input class="form-input" id="f-beach" type="number" step=".25"></div>
+        <div class="form-group"><label class="form-label">To Airport (hrs)</label><input class="form-input" id="f-airport" type="number" step=".25"></div>
+        <div class="form-group"><label class="form-label">To Hospital (hrs)</label><input class="form-input" id="f-hospital" type="number" step=".25"></div>
+        <div class="form-group"><label class="form-label">Nearest Airport</label><input class="form-input" id="f-airport-name" placeholder="CLT, RDU, CHS..."></div>
+        <div class="form-group"><label class="form-label">Nearest Hospital</label><input class="form-input" id="f-hospital-name" placeholder="Duke, Atrium..."></div>
+        <div class="form-group"><label class="form-label">Target Nearby?</label>
+          <select class="form-select" id="f-target">
+            <option value="">Select...</option>
+            <option>Yes (within 30 min)</option><option>Yes (30–45 min)</option><option>No</option><option>Unknown</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEALBREAKERS -->
+    <div class="form-section">
+      <div class="form-section-title">Dealbreaker Checks</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">South of Chantilly, VA</label>
+          <select class="form-select" id="db-south"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">North of Georgia</label>
+          <select class="form-select" id="db-north"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">In VA, NC, or SC</label>
+          <select class="form-select" id="db-state"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Beach ≤ 3 hrs</label>
+          <select class="form-select" id="db-beach"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Airport ≤ 1 hr</label>
+          <select class="form-select" id="db-airport"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Hospital ≤ 1 hr</label>
+          <select class="form-select" id="db-hospital"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Safe Environment</label>
+          <select class="form-select" id="db-safe"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Moderate Climate</label>
+          <select class="form-select" id="db-climate"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Strong Community Feel</label>
+          <select class="form-select" id="db-community"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">No Cancer Cluster / Env Flags</label>
+          <select class="form-select" id="db-env"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCORES -->
+    <div class="form-section">
+      <div class="form-section-title">Category Scores (1–5 each)</div>
+      <div class="form-grid-3" id="score-inputs"></div>
+    </div>
+
+    <!-- ENVIRONMENTAL -->
+    <div class="form-section">
+      <div class="form-section-title">Environmental Screening</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Cancer Cluster Concern</label>
+          <select class="form-select" id="env-cancer"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">EPA Superfund within 10 mi</label>
+          <select class="form-select" id="env-superfund"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Major Industrial Site Nearby</label>
+          <select class="form-select" id="env-industrial"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Coal Ash Basin Nearby</label>
+          <select class="form-select" id="env-coal"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Water Quality Concern</label>
+          <select class="form-select" id="env-water"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Air Quality Concern</label>
+          <select class="form-select" id="env-air"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Overall Env Risk</label>
+          <select class="form-select" id="env-overall"><option value="unknown">Unknown</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Env Source Links</label><input class="form-input" id="env-sources" placeholder="URL or notes"></div>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="form-section">
+      <div class="form-section-title">Notes & Status</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Safety Notes</label><textarea class="form-textarea" id="f-safety-notes"></textarea></div>
+        <div class="form-group"><label class="form-label">Community Feel Notes</label><textarea class="form-textarea" id="f-community-notes"></textarea></div>
+        <div class="form-group"><label class="form-label">Environmental Notes</label><textarea class="form-textarea" id="f-env-notes"></textarea></div>
+        <div class="form-group"><label class="form-label">Personal Notes</label><textarea class="form-textarea" id="f-personal-notes"></textarea></div>
+        <div class="form-group"><label class="form-label">Next Action</label><input class="form-input" id="f-next-action" placeholder="e.g. Schedule visit, Research HOA rules..."></div>
+        <div class="form-group"><label class="form-label">Overall Status</label>
+          <select class="form-select" id="f-status">
+            <option value="research">Needs Research</option>
+            <option value="possible">Possible</option>
+            <option value="strong">Strong</option>
+            <option value="priority">Priority</option>
+            <option value="exceptional">Exceptional</option>
+            <option value="eliminated">Eliminated</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Favorite ❤️</label>
+          <select class="form-select" id="f-favorite">
+            <option value="no">No</option><option value="yes">Yes</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- modal-body -->
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeModal('prop-modal')">Cancel</button>
+    <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteProperty()" style="display:none;">Delete</button>
+    <button class="btn btn-primary" onclick="saveProperty()">Save Property</button>
+  </div>
+</div>
+</div>
+
+<!-- NOTE MODAL -->
+<div class="modal-overlay" id="note-modal">
+<div class="modal" style="max-width:480px;">
+  <div class="modal-header">
+    <span class="modal-title">Add Research Note</span>
+    <button class="modal-close" onclick="closeModal('note-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="form-group" style="margin-bottom:12px;">
+      <label class="form-label">Property (optional)</label>
+      <select class="form-select" id="note-prop"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Note</label>
+      <textarea class="form-textarea" id="note-text" style="min-height:100px;" placeholder="Research findings, observations, links..."></textarea>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeModal('note-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA STORE
+// ═══════════════════════════════════════════════════════
+const SCORE_FIELDS = [
+  {id:'sc-water', label:'Water Access', weight:.20},
+  {id:'sc-community', label:'Community Feel', weight:.15},
+  {id:'sc-safety', label:'Safety', weight:.10},
+  {id:'sc-healthcare', label:'Healthcare Access', weight:.10},
+  {id:'sc-airport', label:'Airport Access', weight:.10},
+  {id:'sc-beach', label:'Beach Access', weight:.10},
+  {id:'sc-privacy', label:'Privacy / Lot Size', weight:.10},
+  {id:'sc-quality', label:'Home Quality', weight:.05},
+  {id:'sc-walk', label:'Walkability / Trails', weight:.05},
+  {id:'sc-climate', label:'Climate', weight:.05},
+  {id:'sc-boating', label:'Boating / Dock', weight:0},
+  {id:'sc-grocery', label:'Grocery / Target', weight:0},
+  {id:'sc-smalltown', label:'Small-Town Feel', weight:0},
+  {id:'sc-pool', label:'Pool Compatibility', weight:0},
+  {id:'sc-garage', label:'Garage / Storage', weight:0},
+  {id:'sc-envsafety', label:'Environmental Safety', weight:0},
+];
+
+const DB_FIELDS = [
+  {id:'db-south', label:'South of Chantilly, VA'},
+  {id:'db-north', label:'North of Georgia'},
+  {id:'db-state', label:'Within VA, NC, or SC'},
+  {id:'db-beach', label:'Beach ≤ 3 hrs'},
+  {id:'db-airport', label:'Airport ≤ 1 hr'},
+  {id:'db-hospital', label:'Hospital ≤ 1 hr'},
+  {id:'db-safe', label:'Safe Environment'},
+  {id:'db-climate', label:'Moderate Climate'},
+  {id:'db-community', label:'Strong Community Feel'},
+  {id:'db-env', label:'No Cancer Cluster / Env Flags'},
+];
+
+let properties = [];
+let notes = [];
+let editingId = null;
+
+// ── SEED DATA ────────────────────────────────────────────
+const SEED = [
+  {
+    id:1, name:'St. James / Southport', community:'St. James Plantation', city:'Southport', state:'North Carolina',
+    price:'$650,000–$1.2M', hoa:'$185/mo', url:'', beds:4, baths:3.5, sqft:3200, lot:1.2,
+    garage:'2-car oversized', pool:'Pool feasible', tankless:'Unknown', fiber:'Available',
+    waterfront:'Community lake access', dock:'Community dock', lake:'Intracoastal / Cape Fear River', deepwater:'Yes',
+    beach:0.5, airport:1.0, hospital:0.75, airportName:'ILM Wilmington', hospitalName:'Novant Health Brunswick',
+    target:'Yes (within 30 min)',
+    db:{south:'pass',north:'pass',state:'pass',beach:'pass',airport:'pass',hospital:'pass',safe:'pass',climate:'pass',community:'pass',env:'pass'},
+    scores:{'sc-water':4,'sc-community':5,'sc-safety':5,'sc-healthcare':4,'sc-airport':3,'sc-beach':5,'sc-privacy':4,'sc-quality':4,'sc-walk':5,'sc-climate':5,'sc-boating':4,'sc-grocery':5,'sc-smalltown':5,'sc-pool':5,'sc-garage':4,'sc-envsafety':5},
+    env:{cancer:'no',superfund:'no',industrial:'no',coal:'no',water:'no',air:'no',overall:'low',sources:''},
+    safetyNotes:'Established gated community, very low crime',
+    communityNotes:'Master-planned, strong HOA, active lifestyle, golf',
+    envNotes:'Coastal, no major industrial nearby',
+    personalNotes:'Close to Wilmington beaches, great boating. St. James is a real standout.',
+    nextAction:'Schedule visit — high priority',
+    status:'exceptional', favorite:'yes'
+  },
+  {
+    id:2, name:'Smith Mountain Lake', community:'Various communities', city:'Moneta/Hardy', state:'Virginia',
+    price:'$800,000–$1.5M', hoa:'Varies', url:'', beds:4, baths:3.5, sqft:3400, lot:1.5,
+    garage:'2-car oversized', pool:'Pool feasible', tankless:'Unknown', fiber:'Available',
+    waterfront:'Direct waterfront', dock:'Private dock existing', lake:'Smith Mountain Lake', deepwater:'Yes',
+    beach:4.5, airport:1.75, hospital:1.0, airportName:'ROA Roanoke', hospitalName:'Carilion Roanoke',
+    target:'Yes (30–45 min)',
+    db:{south:'pass',north:'pass',state:'pass',beach:'fail',airport:'fail',hospital:'pass',safe:'pass',climate:'pass',community:'pass',env:'pass'},
+    scores:{'sc-water':5,'sc-community':4,'sc-safety':5,'sc-healthcare':3,'sc-airport':2,'sc-beach':1,'sc-privacy':5,'sc-quality':4,'sc-walk':3,'sc-climate':4,'sc-boating':5,'sc-grocery':3,'sc-smalltown':4,'sc-pool':5,'sc-garage':4,'sc-envsafety':5},
+    env:{cancer:'no',superfund:'no',industrial:'no',coal:'no',water:'no',air:'no',overall:'low',sources:''},
+    safetyNotes:'Very safe rural lake community',
+    communityNotes:'Strong boating culture, beautiful lake, active community',
+    envNotes:'Clean mountain lake, no industrial concerns',
+    personalNotes:'Stunning lake, but beach is 4.5 hrs. Airport is 1h45m — both fail dealbreakers.',
+    nextAction:'Keep as reference — currently eliminated on distance rules',
+    status:'eliminated', favorite:'no'
+  },
+  {
+    id:3, name:'Lake Gaston (NC Side)', community:'Various waterfront communities', city:'Littleton/Gaston', state:'North Carolina',
+    price:'$500,000–$950,000', hoa:'$50–$150/mo', url:'', beds:4, baths:3, sqft:2800, lot:1.0,
+    garage:'2-car oversized', pool:'Pool feasible', tankless:'Unknown', fiber:'Unknown',
+    waterfront:'Direct waterfront', dock:'Private dock existing', lake:'Lake Gaston', deepwater:'Yes',
+    beach:2.5, airport:1.5, hospital:1.0, airportName:'RDU Raleigh-Durham', hospitalName:'UNC Health',
+    target:'No',
+    db:{south:'pass',north:'pass',state:'pass',beach:'pass',airport:'fail',hospital:'pass',safe:'pass',climate:'pass',community:'',env:'pass'},
+    scores:{'sc-water':5,'sc-community':3,'sc-safety':4,'sc-healthcare':3,'sc-airport':2,'sc-beach':4,'sc-privacy':5,'sc-quality':3,'sc-walk':2,'sc-climate':4,'sc-boating':5,'sc-grocery':2,'sc-smalltown':3,'sc-pool':5,'sc-garage':3,'sc-envsafety':4},
+    env:{cancer:'no',superfund:'no',industrial:'no',coal:'unknown',water:'no',air:'no',overall:'low',sources:''},
+    safetyNotes:'Generally safe, rural',
+    communityNotes:'Good boating community but more rural, less amenities',
+    envNotes:'Primarily agricultural surroundings, some coal ash proximity — research needed',
+    personalNotes:'Great lake. Airport is 1.5 hrs — fails dealbreaker. Limited Target/grocery nearby.',
+    nextAction:'Verify airport distance — may be marginally over 1 hour limit',
+    status:'eliminated', favorite:'no'
+  },
+  {
+    id:4, name:'Palisades at Lake Wylie', community:'The Palisades', city:'Charlotte area (NC side)', state:'North Carolina',
+    price:'$750,000–$1.4M', hoa:'$250/mo', url:'', beds:4, baths:4, sqft:3500, lot:0.75,
+    garage:'3-car', pool:'Existing in-ground', tankless:'Yes', fiber:'Available',
+    waterfront:'Community lake access', dock:'Community dock', lake:'Lake Wylie', deepwater:'Yes',
+    beach:3.5, airport:0.5, hospital:0.5, airportName:'CLT Charlotte Douglas', hospitalName:'Atrium Health / Novant',
+    target:'Yes (within 30 min)',
+    db:{south:'pass',north:'pass',state:'pass',beach:'fail',airport:'pass',hospital:'pass',safe:'pass',climate:'pass',community:'pass',env:'pass'},
+    scores:{'sc-water':4,'sc-community':5,'sc-safety':5,'sc-healthcare':5,'sc-airport':5,'sc-beach':2,'sc-privacy':3,'sc-quality':5,'sc-walk':4,'sc-climate':4,'sc-boating':4,'sc-grocery':5,'sc-smalltown':3,'sc-pool':5,'sc-garage':5,'sc-envsafety':4},
+    env:{cancer:'no',superfund:'no',industrial:'no',coal:'unknown',water:'no',air:'no',overall:'low',sources:''},
+    safetyNotes:'Excellent — upscale master-planned community',
+    communityNotes:'Outstanding master-planned community feel, very active, family-friendly',
+    envNotes:'Suburban Charlotte area, minor coal ash research needed for Duke Energy sites',
+    personalNotes:'Incredible community and access to CLT airport. Beach at 3.5 hrs is over limit — fails dealbreaker.',
+    nextAction:'Research beach drive time — could be borderline in off-peak hours',
+    status:'eliminated', favorite:'no'
+  },
+  {
+    id:5, name:'Lake Murray / Stewart Landing', community:'Stewart Landing', city:'Chapin/Irmo', state:'South Carolina',
+    price:'$600,000–$1.1M', hoa:'$200/mo', url:'', beds:4, baths:4, sqft:3200, lot:1.0,
+    garage:'2-car oversized', pool:'Pool feasible', tankless:'Unknown', fiber:'Available',
+    waterfront:'Direct waterfront', dock:'Dock potential', lake:'Lake Murray', deepwater:'Yes',
+    beach:2.75, airport:1.25, hospital:0.75, airportName:'CAE Columbia', hospitalName:'Prisma Health / MUSC',
+    target:'Yes (within 30 min)',
+    db:{south:'pass',north:'pass',state:'pass',beach:'pass',airport:'fail',hospital:'pass',safe:'pass',climate:'pass',community:'pass',env:'pass'},
+    scores:{'sc-water':5,'sc-community':4,'sc-safety':4,'sc-healthcare':4,'sc-airport':2,'sc-beach':4,'sc-privacy':4,'sc-quality':4,'sc-walk':3,'sc-climate':4,'sc-boating':5,'sc-grocery':4,'sc-smalltown':4,'sc-pool':5,'sc-garage':4,'sc-envsafety':4},
+    env:{cancer:'no',superfund:'no',industrial:'no',coal:'unknown',water:'no',air:'no',overall:'low',sources:''},
+    safetyNotes:'Safe, suburban lake area',
+    communityNotes:'Active boating community, family neighborhoods, local town feel',
+    envNotes:'Columbia area — verify industrial proximity. Generally clean.',
+    personalNotes:'Beautiful lake, great boating. Airport is 1hr 15min to CAE. CLT is ~1.5hrs. Fails airport dealbreaker.',
+    nextAction:'Check if CHS or CLT could work — research drive times',
+    status:'research', favorite:'yes'
+  },
+  {
+    id:6, name:'Winding River Plantation', community:'Winding River Plantation', city:'Bolivia', state:'North Carolina',
+    price:'$450,000–$900,000', hoa:'$195/mo', url:'', beds:4, baths:3.5, sqft:2900, lot:0.75,
+    garage:'2-car oversized', pool:'Pool feasible', tankless:'Unknown', fiber:'Unknown',
+    waterfront:'Community lake access', dock:'Community dock', lake:'Lockwood Folly River', deepwater:'Yes',
+    beach:0.5, airport:1.0, hospital:0.75, airportName:'ILM Wilmington', hospitalName:'Novant Health Brunswick',
+    target:'Yes (within 30 min)',
+    db:{south:'pass',north:'pass',state:'pass',beach:'pass',airport:'pass',hospital:'pass',safe:'pass',climate:'pass',community:'pass',env:'pass'},
+    scores:{'sc-water':4,'sc-community':5,'sc-safety':5,'sc-healthcare':4,'sc-airport':3,'sc-beach':5,'sc-privacy':3,'sc-quality':4,'sc-walk':5,'sc-climate':5,'sc-boating':4,'sc-grocery':4,'sc-smalltown':5,'sc-pool':4,'sc-garage':4,'sc-envsafety':5},
+    env:{cancer:'no',superfund:'no',industrial:'no',coal:'no',water:'no',air:'no',overall:'low',sources:''},
+    safetyNotes:'Gated, very safe',
+    communityNotes:'Excellent master-planned community, active lifestyle, golf and trails',
+    envNotes:'Coastal Brunswick County, no major environmental concerns',
+    personalNotes:'Nearly perfect — beach close, nice community. Lot sizes on smaller side. Confirm fiber availability.',
+    nextAction:'Get HOA documents, confirm lot sizing options',
+    status:'strong', favorite:'yes'
+  },
+  {
+    id:7, name:'Pittsboro / Chatham Park', community:'Chatham Park', city:'Pittsboro', state:'North Carolina',
+    price:'$550,000–$1.0M', hoa:'$150/mo', url:'', beds:4, baths:4, sqft:3000, lot:0.5,
+    garage:'2-car oversized', pool:'Pool feasible', tankless:'Yes', fiber:'Available',
+    waterfront:'None', dock:'None', lake:'None (Jordan Lake nearby)', deepwater:'No',
+    beach:3.0, airport:0.75, hospital:0.5, airportName:'RDU Raleigh-Durham', hospitalName:'UNC Health / Duke Health',
+    target:'Yes (within 30 min)',
+    db:{south:'pass',north:'pass',state:'pass',beach:'pass',airport:'pass',hospital:'pass',safe:'pass',climate:'pass',community:'pass',env:'pass'},
+    scores:{'sc-water':2,'sc-community':4,'sc-safety':5,'sc-healthcare':5,'sc-airport':5,'sc-beach':3,'sc-privacy':2,'sc-quality':4,'sc-walk':4,'sc-climate':4,'sc-boating':1,'sc-grocery':5,'sc-smalltown':4,'sc-pool':4,'sc-garage':4,'sc-envsafety':5},
+    env:{cancer:'no',superfund:'no',industrial:'no',coal:'no',water:'no',air:'no',overall:'low',sources:''},
+    safetyNotes:'Safe suburban community near Chapel Hill/RDU',
+    communityNotes:'Rapidly growing planned community, strong amenities, young families',
+    envNotes:'Research Triangle area, very clean',
+    personalNotes:'Excellent healthcare and airport access. Lacking waterfront — core requirement. Good backup or future option.',
+    nextAction:'Assess Jordan Lake access options for boating',
+    status:'possible', favorite:'no'
+  },
+  {
+    id:8, name:'Summerville / Nexton', community:'Nexton', city:'Summerville', state:'South Carolina',
+    price:'$500,000–$950,000', hoa:'$120/mo', url:'', beds:4, baths:3.5, sqft:3100, lot:0.4,
+    garage:'2-car oversized', pool:'Pool feasible', tankless:'Yes', fiber:'Available',
+    waterfront:'None', dock:'None', lake:'None', deepwater:'No',
+    beach:0.75, airport:0.5, hospital:0.5, airportName:'CHS Charleston', hospitalName:'MUSC Health',
+    target:'Yes (within 30 min)',
+    db:{south:'pass',north:'pass',state:'pass',beach:'pass',airport:'pass',hospital:'pass',safe:'pass',climate:'pass',community:'pass',env:'pass'},
+    scores:{'sc-water':1,'sc-community':4,'sc-safety':4,'sc-healthcare':5,'sc-airport':5,'sc-beach':5,'sc-privacy':2,'sc-quality':5,'sc-walk':4,'sc-climate':5,'sc-boating':1,'sc-grocery':5,'sc-smalltown':3,'sc-pool':4,'sc-garage':3,'sc-envsafety':4},
+    env:{cancer:'no',superfund:'no',industrial:'no',coal:'no',water:'no',air:'no',overall:'low',sources:''},
+    safetyNotes:'Safe suburban community, well-managed',
+    communityNotes:'Modern master-planned community, very active, family-friendly, excellent schools',
+    envNotes:'Charleston area, some industrial east of area — verify air quality',
+    personalNotes:'Outstanding location overall but no water access. Does not meet core lake/waterfront requirement.',
+    nextAction:'Research nearby lake communities as alternative',
+    status:'possible', favorite:'no'
+  },
+];
+
+// ── INIT ─────────────────────────────────────────────────
+function init() {
+  const saved = localStorage.getItem('cff_props');
+  const savedNotes = localStorage.getItem('cff_notes');
+  properties = saved ? JSON.parse(saved) : SEED;
+  notes = savedNotes ? JSON.parse(savedNotes) : [];
+  buildScoreInputs();
+  renderAll();
+}
+
+function save() {
+  localStorage.setItem('cff_props', JSON.stringify(properties));
+  localStorage.setItem('cff_notes', JSON.stringify(notes));
+}
+
+function calcScore(p) {
+  let total = 0;
+  SCORE_FIELDS.filter(f=>f.weight>0).forEach(f=>{
+    const v = (p.scores && p.scores[f.id]) || 0;
+    total += (v/5)*100*f.weight;
+  });
+  return Math.round(total);
+}
+
+function hasDealbreaker(p) {
+  return DB_FIELDS.some(f => p.db && p.db[f.id.replace('db-','')] === 'fail');
+}
+
+function statusLabel(p) {
+  if (hasDealbreaker(p) || p.status === 'eliminated') return 'eliminated';
+  if (p.status === 'research') return 'research';
+  const s = calcScore(p);
+  if (s >= 95) return 'exceptional';
+  if (s >= 90) return 'priority';
+  if (s >= 85) return 'strong';
+  if (s >= 75) return 'possible';
+  if (s > 0) return 'weak';
+  return p.status || 'research';
+}
+
+function statusBadge(sl) {
+  const map = {
+    exceptional: ['badge-exceptional','⭐ Exceptional'],
+    priority: ['badge-priority','🔵 Priority'],
+    strong: ['badge-strong','💚 Strong Match'],
+    possible: ['badge-possible','🟡 Possible'],
+    weak: ['badge-weak','⚠️ Weak Fit'],
+    eliminated: ['badge-eliminated','🚫 Eliminated'],
+    research: ['badge-research','🔍 Needs Research'],
+  };
+  const [cls, lbl] = map[sl] || ['badge-research','🔍 Needs Research'];
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+
+function scoreColor(sl) {
+  return `score-fill-${sl}`;
+}
+
+function scoreTextColor(sl) {
+  const m = {exceptional:'var(--green-dark)',priority:'var(--blue-dark)',strong:'var(--teal)',possible:'var(--yellow-dark)',weak:'var(--orange-dark)',eliminated:'var(--red-dark)',research:'#6d28d9'};
+  return m[sl] || 'var(--gray)';
+}
+
+function shortRec(p, sl) {
+  if (sl === 'eliminated') {
+    const failed = DB_FIELDS.filter(f => p.db && p.db[f.id.replace('db-','')] === 'fail').map(f=>f.label);
+    return `Eliminated — fails: ${failed.join(', ')}`;
+  }
+  const s = calcScore(p);
+  if (sl === 'exceptional') return `Outstanding match (${s}/100). Top candidate — schedule a visit.`;
+  if (sl === 'priority') return `Excellent candidate (${s}/100). Strong across all categories.`;
+  if (sl === 'strong') return `Solid fit (${s}/100). A few areas to confirm before advancing.`;
+  if (sl === 'possible') return `Viable option (${s}/100). Missing some key requirements.`;
+  if (sl === 'weak') return `Low alignment (${s}/100). Significant gaps in requirements.`;
+  return 'More research needed before scoring.';
+}
+
+// ── RENDER ALL ────────────────────────────────────────────
+function renderAll() {
+  renderDashboard();
+  renderTracker();
+  renderEnv();
+  renderNotes();
+  renderFavorites();
+  renderEliminated();
+  populateSelects();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function renderDashboard() {
+  const total = properties.length;
+  const quals = properties.filter(p=>!hasDealbreaker(p) && p.status!=='eliminated').length;
+  const elim = properties.filter(p=>hasDealbreaker(p)||p.status==='eliminated').length;
+  const research = properties.filter(p=>!hasDealbreaker(p)&&p.status==='research').length;
+  const favs = properties.filter(p=>p.favorite==='yes').length;
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card stat-blue"><div class="stat-num">${total}</div><div class="stat-label">Total Tracked</div></div>
+    <div class="stat-card stat-green"><div class="stat-num">${quals}</div><div class="stat-label">Qualified</div></div>
+    <div class="stat-card stat-red"><div class="stat-num">${elim}</div><div class="stat-label">Eliminated</div></div>
+    <div class="stat-card stat-yellow"><div class="stat-num">${research}</div><div class="stat-label">Needs Research</div></div>
+    <div class="stat-card stat-purple"><div class="stat-num">${favs}</div><div class="stat-label">Favorites</div></div>
+  `;
+
+  // Top 5
+  const sorted = [...properties]
+    .filter(p=>!hasDealbreaker(p)&&p.status!=='eliminated')
+    .map(p=>({...p,_score:calcScore(p),_sl:statusLabel(p)}))
+    .sort((a,b)=>b._score-a._score)
+    .slice(0,5);
+
+  const top5El = document.getElementById('dash-top5');
+  if (!sorted.length) { top5El.innerHTML = '<p style="color:var(--gray);font-size:13px;">No qualified properties yet.</p>'; }
+  else {
+    top5El.innerHTML = sorted.map((p,i)=>`
+      <div class="top5-item" onclick="editProperty(${p.id})">
+        <div class="top5-rank">${i+1}</div>
+        <div class="top5-info">
+          <div class="top5-name">${p.name}</div>
+          <div class="top5-sub">${p.city}, ${p.state} · ${statusBadge(p._sl)}</div>
+        </div>
+        <div class="top5-score" style="color:${scoreTextColor(p._sl)}">${p._score}</div>
+      </div>`).join('');
+  }
+
+  // Leaders
+  const leadEl = document.getElementById('dash-leaders');
+  const bestLake = sorted.filter(p=>p.waterfront&&p.waterfront!=='None').sort((a,b)=>(b.scores?.['sc-water']||0)-(a.scores?.['sc-water']||0))[0];
+  const bestBeach = sorted.sort((a,b)=>(a.beach||99)-(b.beach||99))[0];
+  const bestHealth = [...properties].filter(p=>!hasDealbreaker(p)).sort((a,b)=>(a.hospital||99)-(b.hospital||99))[0];
+  leadEl.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="top5-item"><span style="font-size:18px">⛵</span><div class="top5-info"><div class="top5-name">Best Lake Access</div><div class="top5-sub">${bestLake?bestLake.name:'—'}</div></div></div>
+      <div class="top5-item"><span style="font-size:18px">🏖️</span><div class="top5-info"><div class="top5-name">Closest to Beach</div><div class="top5-sub">${bestBeach?`${bestBeach.name} (${bestBeach.beach} hr)`:'—'}</div></div></div>
+      <div class="top5-item"><span style="font-size:18px">🏥</span><div class="top5-info"><div class="top5-name">Best Healthcare/Airport</div><div class="top5-sub">${bestHealth?bestHealth.name:'—'}</div></div></div>
+    </div>`;
+
+  // Env flags
+  const envEl = document.getElementById('dash-env');
+  const highRisk = properties.filter(p=>p.env?.overall==='high');
+  const medRisk = properties.filter(p=>p.env?.overall==='medium');
+  const unknownRisk = properties.filter(p=>p.env?.overall==='unknown'||!p.env?.overall);
+  envEl.innerHTML = `
+    ${highRisk.map(p=>`<div class="env-flag-item env-flag-high">🔴 <strong>${p.name}</strong> — High environmental risk</div>`).join('')}
+    ${medRisk.map(p=>`<div class="env-flag-item env-flag-medium">🟡 <strong>${p.name}</strong> — Medium risk, research needed</div>`).join('')}
+    ${unknownRisk.map(p=>`<div class="env-flag-item env-flag-unknown">❓ <strong>${p.name}</strong> — Risk unknown, verify</div>`).join('')}
+    ${!highRisk.length&&!medRisk.length?'<div class="env-flag-item env-flag-low">✅ No high environmental risks flagged.</div>':''}
+  `;
+
+  // Research needed
+  const resEl = document.getElementById('dash-research');
+  const needsR = properties.filter(p=>p.status==='research'&&!hasDealbreaker(p));
+  resEl.innerHTML = needsR.length ? needsR.map(p=>`
+    <div class="top5-item" onclick="editProperty(${p.id})">
+      <span style="font-size:18px">🔍</span>
+      <div class="top5-info"><div class="top5-name">${p.name}</div><div class="top5-sub">${p.nextAction||'No next action set'}</div></div>
+    </div>`).join('')
+    : '<p style="color:var(--gray);font-size:13px;">All properties have been assessed!</p>';
+}
+
+// ── TRACKER ──────────────────────────────────────────────
+let activeFilter = 'all';
+function renderTracker(filter) {
+  if (filter) activeFilter = filter;
+  document.querySelectorAll('#tracker-filters .filter-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.filter === activeFilter);
+  });
+  let filtered = properties;
+  if (activeFilter !== 'all') {
+    filtered = properties.filter(p=>{
+      const sl = statusLabel(p);
+      if (activeFilter === 'eliminated') return sl === 'eliminated';
+      if (activeFilter === 'research') return sl === 'research';
+      return sl === activeFilter && sl !== 'eliminated';
+    });
+  }
+  const grid = document.getElementById('props-grid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state"><span class="emoji">🏡</span><h3>No properties here yet</h3><p>Add your first property using the button above.</p></div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(p=>propCard(p)).join('');
+}
+
+function propCard(p) {
+  const sl = statusLabel(p);
+  const score = calcScore(p);
+  const failed = DB_FIELDS.filter(f=>p.db&&p.db[f.id.replace('db-','')]==='fail').map(f=>f.label);
+  return `
+  <div class="prop-card status-${sl}">
+    <div class="prop-card-header">
+      <div>
+        <div class="prop-name">${p.name} ${p.favorite==='yes'?'❤️':''}</div>
+        <div class="prop-location">${p.city}, ${p.state}${p.community?' · '+p.community:''}</div>
+      </div>
+      <div style="text-align:right">
+        ${p.price?`<div class="prop-price">${p.price}</div>`:''}
+        <div style="margin-top:4px">${statusBadge(sl)}</div>
+      </div>
+    </div>
+    <div class="prop-card-body">
+      <div class="prop-pills">
+        ${p.beds?`<span class="pill">🛏 ${p.beds} bed</span>`:''}
+        ${p.baths?`<span class="pill">🚿 ${p.baths} bath</span>`:''}
+        ${p.sqft?`<span class="pill">📐 ${p.sqft.toLocaleString()} sqft</span>`:''}
+        ${p.lot?`<span class="pill">🌿 ${p.lot} ac</span>`:''}
+        ${p.waterfront&&p.waterfront!=='None'?`<span class="pill pill-pass">⛵ ${p.waterfront}</span>`:''}
+        ${p.pool&&p.pool!=='No pool / not feasible'?`<span class="pill pill-pass">🏊 ${p.pool}</span>`:''}
+        ${p.beach?`<span class="pill ${p.beach<=3?'pill-pass':'pill-fail'}">🏖 ${p.beach}hr beach</span>`:''}
+        ${p.airport?`<span class="pill ${p.airport<=1?'pill-pass':'pill-fail'}">✈️ ${p.airport}hr ${p.airportName||'airport'}</span>`:''}
+      </div>
+      ${sl!=='eliminated'?`
+      <div class="prop-score-bar">
+        <div class="score-bar-track"><div class="score-bar-fill ${scoreColor(sl)}" style="width:${score}%"></div></div>
+        <div class="score-val" style="color:${scoreTextColor(sl)}">${score}</div>
+      </div>`:''}
+      ${failed.length?`<div style="font-size:11px;color:var(--red-dark);margin-bottom:6px;">❌ Fails: ${failed.join(' · ')}</div>`:''}
+      <div class="prop-rec">${shortRec(p,sl)}</div>
+      ${p.nextAction?`<div class="prop-next">→ ${p.nextAction}</div>`:''}
+    </div>
+    <div class="prop-card-footer">
+      ${p.url?`<a href="${p.url}" target="_blank" class="btn btn-ghost btn-sm">🔗 Listing</a>`:''}
+      <button class="btn btn-ghost btn-sm" onclick="editProperty(${p.id})">✏️ Edit</button>
+    </div>
+  </div>`;
+}
+
+// ── DEALBREAKERS TAB ─────────────────────────────────────
+function renderDealbreakers() {
+  const sel = document.getElementById('db-prop-select');
+  const id = parseInt(sel.value);
+  const p = properties.find(x=>x.id===id);
+  const el = document.getElementById('db-content');
+  if (!p) { el.innerHTML=''; return; }
+  const passed = DB_FIELDS.filter(f=>p.db&&p.db[f.id.replace('db-','')]==='pass');
+  const failed = DB_FIELDS.filter(f=>p.db&&p.db[f.id.replace('db-','')]==='fail');
+  const unknown = DB_FIELDS.filter(f=>!p.db||!p.db[f.id.replace('db-','')]||p.db[f.id.replace('db-','')]==='');
+
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div style="font-size:28px">${failed.length?'🚫':'✅'}</div>
+        <div>
+          <div style="font-size:16px;font-weight:700;color:var(--navy)">${p.name}</div>
+          <div style="font-size:13px;color:var(--gray)">${passed.length} pass · ${failed.length} fail · ${unknown.length} unknown</div>
+        </div>
+        ${failed.length?'<span class="badge badge-eliminated" style="margin-left:auto">🚫 ELIMINATED</span>':'<span class="badge badge-strong" style="margin-left:auto">✅ Passes All</span>'}
+      </div>
+      <div class="pf-grid">
+        ${DB_FIELDS.map(f=>{
+          const val = p.db && p.db[f.id.replace('db-','')];
+          const cls = val==='pass'?'pass':val==='fail'?'fail':'unknown';
+          const icon = val==='pass'?'✅':val==='fail'?'❌':'❓';
+          return `<div class="pf-item ${cls}"><span class="pf-icon">${icon}</span><span class="pf-label">${f.label}</span></div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+// ── SCORING TAB ───────────────────────────────────────────
+function renderScoring() {
+  const sel = document.getElementById('score-prop-select');
+  const id = parseInt(sel.value);
+  const p = properties.find(x=>x.id===id);
+  const el = document.getElementById('score-content');
+  if (!p) { el.innerHTML=''; return; }
+  const sl = statusLabel(p);
+  const totalScore = calcScore(p);
+
+  const weightedRows = SCORE_FIELDS.filter(f=>f.weight>0).map(f=>{
+    const val = (p.scores&&p.scores[f.id])||0;
+    const contrib = ((val/5)*100*f.weight).toFixed(1);
+    const stars = '★'.repeat(val)+'☆'.repeat(5-val);
+    return `<tr>
+      <td>${f.label}</td>
+      <td style="font-weight:600">${(f.weight*100).toFixed(0)}%</td>
+      <td style="color:var(--yellow)">${stars}</td>
+      <td style="font-weight:700;color:${scoreTextColor(sl)}">${contrib}</td>
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px;">
+      <div class="card" style="flex:1;min-width:240px;text-align:center;">
+        <div style="font-size:56px;font-weight:800;color:${scoreTextColor(sl)};line-height:1">${totalScore}</div>
+        <div style="font-size:13px;color:var(--gray);margin-top:4px;">Camp Flip Flop Fit Score</div>
+        <div style="margin-top:10px">${statusBadge(sl)}</div>
+      </div>
+      <div class="card" style="flex:3;min-width:280px;">
+        <table class="score-table">
+          <thead><tr><th>Category</th><th>Weight</th><th>Rating</th><th>Points</th></tr></thead>
+          <tbody>${weightedRows}</tbody>
+          <tfoot><tr style="background:var(--gray-100)">
+            <td colspan="3" style="font-weight:700">Total Score</td>
+            <td style="font-weight:800;font-size:16px;color:${scoreTextColor(sl)}">${totalScore} / 100</td>
+          </tr></tfoot>
+        </table>
+      </div>
+    </div>`;
+}
+
+// ── ENV TAB ───────────────────────────────────────────────
+function renderEnv() {
+  const el = document.getElementById('env-content');
+  if (!properties.length) { el.innerHTML='<div class="empty-state"><span class="emoji">🌿</span><h3>No properties yet</h3></div>'; return; }
+
+  el.innerHTML = properties.map(p=>{
+    const env = p.env||{};
+    const risk = env.overall||'unknown';
+    const checks = [
+      {label:'Cancer Cluster', val:env.cancer||'unknown', icon:'🔬'},
+      {label:'EPA Superfund', val:env.superfund||'unknown', icon:'☢️'},
+      {label:'Industrial Site', val:env.industrial||'unknown', icon:'🏭'},
+      {label:'Coal Ash', val:env.coal||'unknown', icon:'⚫'},
+      {label:'Water Quality', val:env.water||'unknown', icon:'💧'},
+      {label:'Air Quality', val:env.air||'unknown', icon:'🌫️'},
+    ];
+    const riskBadge = risk==='low'?'<span class="badge badge-strong">🟢 Low Risk</span>':
+      risk==='medium'?'<span class="badge badge-possible">🟡 Medium Risk</span>':
+      risk==='high'?'<span class="badge badge-eliminated">🔴 High Risk</span>':
+      '<span class="badge badge-research">❓ Unknown</span>';
+
+    return `<div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <span class="card-title">${p.name} <span style="font-weight:400;color:var(--gray);font-size:13px">${p.city}, ${p.state}</span></span>
+        ${riskBadge}
+      </div>
+      <div class="env-grid">
+        ${checks.map(c=>{
+          const cls = c.val==='no'?'risk-low':c.val==='yes'?'risk-high':c.val==='unknown'?'risk-unknown':'risk-unknown';
+          const icon2 = c.val==='no'?'✅':c.val==='yes'?'❌':'❓';
+          return `<div class="env-item ${cls}"><div class="env-icon">${c.icon}</div><div class="env-name">${c.label}</div><div class="env-val">${icon2} ${c.val.charAt(0).toUpperCase()+c.val.slice(1)}</div></div>`;
+        }).join('')}
+      </div>
+      ${p.envNotes?`<div style="font-size:12px;color:var(--gray-700);margin-top:10px;padding:8px 10px;background:var(--gray-100);border-radius:var(--radius-sm)">📝 ${p.envNotes}</div>`:''}
+      ${env.sources?`<div style="font-size:11px;margin-top:8px;">🔗 <a href="${env.sources}" target="_blank">${env.sources}</a></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── NOTES ─────────────────────────────────────────────────
+function renderNotes() {
+  const el = document.getElementById('notes-list');
+  if (!notes.length) {
+    el.innerHTML = '<div class="empty-state"><span class="emoji">📝</span><h3>No notes yet</h3><p>Add research findings, links, or observations.</p></div>';
+    return;
+  }
+  el.innerHTML = notes.map((n,i)=>`
+    <div class="note-item">
+      <div class="note-meta">${n.propName||'General'} · ${n.date}</div>
+      <div class="note-text">${n.text}</div>
+      <div style="margin-top:8px;text-align:right"><button class="btn btn-ghost btn-sm" onclick="deleteNote(${i})">Delete</button></div>
+    </div>`).join('');
+}
+
+// ── FAVORITES ─────────────────────────────────────────────
+function renderFavorites() {
+  const favs = properties.filter(p=>p.favorite==='yes');
+  const el = document.getElementById('favorites-grid');
+  el.innerHTML = favs.length ? favs.map(p=>propCard(p)).join('') :
+    '<div class="empty-state"><span class="emoji">❤️</span><h3>No favorites yet</h3><p>Mark properties as favorites while editing them.</p></div>';
+}
+
+// ── ELIMINATED ────────────────────────────────────────────
+function renderEliminated() {
+  const elim = properties.filter(p=>hasDealbreaker(p)||p.status==='eliminated');
+  const el = document.getElementById('eliminated-grid');
+  el.innerHTML = elim.length ? elim.map(p=>propCard(p)).join('') :
+    '<div class="empty-state"><span class="emoji">✅</span><h3>No eliminated properties</h3><p>All properties currently pass dealbreakers.</p></div>';
+}
+
+// ── POPULATES ─────────────────────────────────────────────
+function populateSelects() {
+  ['db-prop-select','score-prop-select','note-prop'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = (id==='note-prop'?'<option value="">General note</option>':'') +
+      properties.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  });
+  renderDealbreakers();
+  renderScoring();
+}
+
+// ── SCORE INPUTS BUILD ────────────────────────────────────
+function buildScoreInputs() {
+  const el = document.getElementById('score-inputs');
+  el.innerHTML = SCORE_FIELDS.map(f=>`
+    <div class="form-group">
+      <label class="form-label">${f.label}${f.weight>0?` <span style="color:var(--gray)">(${(f.weight*100).toFixed(0)}%)</span>`:''}</label>
+      <select class="form-select" id="${f.id}">
+        <option value="">Not rated</option>
+        <option value="1">1 — Very Poor</option>
+        <option value="2">2 — Below Average</option>
+        <option value="3">3 — Average</option>
+        <option value="4">4 — Good</option>
+        <option value="5">5 — Excellent</option>
+      </select>
+    </div>`).join('');
+}
+
+// ── MODAL ─────────────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Add Property';
+  document.getElementById('delete-btn').style.display = 'none';
+  clearForm();
+  document.getElementById('prop-modal').classList.add('open');
+}
+
+function editProperty(id) {
+  const p = properties.find(x=>x.id===id);
+  if (!p) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Edit Property';
+  document.getElementById('delete-btn').style.display = 'inline-flex';
+  fillForm(p);
+  document.getElementById('prop-modal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function clearForm() {
+  document.getElementById('edit-id').value='';
+  ['f-name','f-community','f-city','f-url','f-price','f-hoa','f-beds','f-baths','f-sqft','f-lot',
+   'f-airport-name','f-hospital-name','f-lake','f-next-action','f-safety-notes','f-community-notes','f-env-notes','f-personal-notes',
+   'env-sources','f-beach','f-airport','f-hospital'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value='';
+  });
+  ['f-state','f-garage','f-pool','f-tankless','f-fiber','f-waterfront','f-dock','f-deepwater','f-target',
+   'env-cancer','env-superfund','env-industrial','env-coal','env-water','env-air','env-overall','f-status','f-favorite'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.selectedIndex=0;
+  });
+  DB_FIELDS.forEach(f=>{ const el=document.getElementById(f.id); if(el) el.selectedIndex=0; });
+  SCORE_FIELDS.forEach(f=>{ const el=document.getElementById(f.id); if(el) el.selectedIndex=0; });
+}
+
+function fillForm(p) {
+  const set = (id,val)=>{ const el=document.getElementById(id); if(el&&val!=null) el.value=val; };
+  set('f-name',p.name); set('f-community',p.community); set('f-city',p.city); set('f-state',p.state);
+  set('f-price',p.price); set('f-hoa',p.hoa); set('f-url',p.url);
+  set('f-beds',p.beds); set('f-baths',p.baths); set('f-sqft',p.sqft); set('f-lot',p.lot);
+  set('f-garage',p.garage); set('f-pool',p.pool); set('f-tankless',p.tankless); set('f-fiber',p.fiber);
+  set('f-waterfront',p.waterfront); set('f-dock',p.dock); set('f-lake',p.lake); set('f-deepwater',p.deepwater);
+  set('f-beach',p.beach); set('f-airport',p.airport); set('f-hospital',p.hospital);
+  set('f-airport-name',p.airportName); set('f-hospital-name',p.hospitalName); set('f-target',p.target);
+  set('f-safety-notes',p.safetyNotes); set('f-community-notes',p.communityNotes);
+  set('f-env-notes',p.envNotes); set('f-personal-notes',p.personalNotes);
+  set('f-next-action',p.nextAction); set('f-status',p.status); set('f-favorite',p.favorite);
+  DB_FIELDS.forEach(f=>{ const el=document.getElementById(f.id); if(el&&p.db) el.value=p.db[f.id.replace('db-','')]||''; });
+  SCORE_FIELDS.forEach(f=>{ const el=document.getElementById(f.id); if(el&&p.scores) el.value=p.scores[f.id]||''; });
+  if(p.env) {
+    ['cancer','superfund','industrial','coal','water','air','overall','sources'].forEach(k=>{
+      const el=document.getElementById(k==='sources'?'env-sources':`env-${k}`); if(el) el.value=p.env[k]||'';
+    });
+  }
+}
+
+function saveProperty() {
+  const get = id=>{ const el=document.getElementById(id); return el?el.value:''; };
+  const db={};
+  DB_FIELDS.forEach(f=>{ db[f.id.replace('db-','')]=get(f.id); });
+  const scores={};
+  SCORE_FIELDS.forEach(f=>{ scores[f.id]=parseInt(get(f.id))||0; });
+
+  const env = {};
+  ['cancer','superfund','industrial','coal','water','air','overall'].forEach(k=>{ env[k]=get(`env-${k}`); });
+  env.sources = get('env-sources');
+
+  const prop = {
+    id: editingId || Date.now(),
+    name: get('f-name')||'Unnamed Property',
+    community: get('f-community'), city: get('f-city'), state: get('f-state'),
+    price: get('f-price'), hoa: get('f-hoa'), url: get('f-url'),
+    beds: parseFloat(get('f-beds'))||0, baths: parseFloat(get('f-baths'))||0,
+    sqft: parseInt(get('f-sqft'))||0, lot: parseFloat(get('f-lot'))||0,
+    garage: get('f-garage'), pool: get('f-pool'), tankless: get('f-tankless'), fiber: get('f-fiber'),
+    waterfront: get('f-waterfront'), dock: get('f-dock'), lake: get('f-lake'), deepwater: get('f-deepwater'),
+    beach: parseFloat(get('f-beach'))||0, airport: parseFloat(get('f-airport'))||0,
+    hospital: parseFloat(get('f-hospital'))||0,
+    airportName: get('f-airport-name'), hospitalName: get('f-hospital-name'), target: get('f-target'),
+    db, scores, env,
+    safetyNotes: get('f-safety-notes'), communityNotes: get('f-community-notes'),
+    envNotes: get('f-env-notes'), personalNotes: get('f-personal-notes'),
+    nextAction: get('f-next-action'), status: get('f-status'), favorite: get('f-favorite'),
+  };
+
+  if (editingId) {
+    const idx = properties.findIndex(x=>x.id===editingId);
+    properties[idx] = prop;
+  } else {
+    properties.push(prop);
+  }
+  save();
+  renderAll();
+  closeModal('prop-modal');
+}
+
+function deleteProperty() {
+  if (!editingId) return;
+  if (!confirm('Remove this property?')) return;
+  properties = properties.filter(x=>x.id!==editingId);
+  save();
+  renderAll();
+  closeModal('prop-modal');
+}
+
+// ── NOTES MODAL ───────────────────────────────────────────
+function openNoteModal() {
+  document.getElementById('note-text').value='';
+  document.getElementById('note-modal').classList.add('open');
+}
+
+function saveNote() {
+  const text = document.getElementById('note-text').value.trim();
+  if (!text) return;
+  const propId = document.getElementById('note-prop').value;
+  const prop = propId ? properties.find(x=>x.id===parseInt(propId)) : null;
+  notes.push({ propName: prop?prop.name:'', text, date: new Date().toLocaleDateString() });
+  save();
+  renderNotes();
+  closeModal('note-modal');
+}
+
+function deleteNote(i) {
+  notes.splice(i,1);
+  save();
+  renderNotes();
+}
+
+// ── TABS ──────────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active', p.id==='tab-'+name));
+}
+
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.querySelectorAll('#tracker-filters .filter-btn').forEach(b=>{
+  b.addEventListener('click',()=>renderTracker(b.dataset.filter));
+});
+
+// ── EXPORT ────────────────────────────────────────────────
+function exportData() {
+  const headers = ['Name','City','State','Price','Score','Status','Beach(hr)','Airport(hr)','Hospital(hr)','Lake','Waterfront','NextAction'];
+  const rows = properties.map(p=>[
+    p.name,p.city,p.state,p.price,calcScore(p),statusLabel(p),p.beach,p.airport,p.hospital,p.lake,p.waterfront,p.nextAction
+  ].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`));
+  const csv = [headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'camp-flip-flop-tracker.csv';
+  a.click();
+}
+
+// close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+// ── START ─────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
