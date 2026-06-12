@@ -4,478 +4,483 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Camp Flip Flop — Home Search Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* === DESIGN SYSTEM: Real Estate / Coastal Lifestyle ===
+   Style:      Glassmorphism + Minimalism
+   Colors:     Teal coastal (Real Estate/Property palette)
+   Typography: Playfair Display (headings) + Inter (body)
+   Effects:    Glass cards, 200ms ease-out transitions
+================================================== */
 :root {
-  --green: #22c55e; --green-light: #dcfce7; --green-dark: #15803d;
-  --yellow: #f59e0b; --yellow-light: #fef3c7; --yellow-dark: #b45309;
-  --orange: #f97316; --orange-light: #ffedd5; --orange-dark: #c2410c;
-  --red: #ef4444; --red-light: #fee2e2; --red-dark: #b91c1c;
-  --blue: #3b82f6; --blue-light: #dbeafe; --blue-dark: #1d4ed8;
-  --purple: #8b5cf6; --purple-light: #ede9fe;
-  --teal: #14b8a6; --teal-light: #ccfbf1;
-  --gray: #6b7280; --gray-light: #f9fafb; --gray-100: #f3f4f6;
-  --gray-200: #e5e7eb; --gray-300: #d1d5db; --gray-700: #374151;
-  --navy: #1e3a5f;
-  --bg: #f8fafc; --card: #ffffff;
-  --radius: 12px; --radius-sm: 8px;
-  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
-  --shadow-lg: 0 4px 24px rgba(0,0,0,.12);
-  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --teal-900:#134E4A; --teal-800:#115E59; --teal-700:#0F766E;
+  --teal-600:#0D9488; --teal-500:#14B8A6; --teal-400:#2DD4BF;
+  --teal-200:#99F6E4; --teal-100:#CCFBF1; --teal-50:#F0FDFA;
+  --blue-700:#1D4ED8; --blue-600:#0369A1; --blue-500:#3B82F6;
+  --blue-100:#DBEAFE; --blue-50:#EFF6FF;
+  --emerald:#059669; --emerald-light:#D1FAE5; --emerald-dark:#064E3B;
+  --amber:#D97706; --amber-light:#FEF3C7; --amber-dark:#92400E;
+  --orange:#EA580C; --orange-light:#FFEDD5;
+  --red:#DC2626; --red-light:#FEE2E2; --red-dark:#7F1D1D;
+  --purple:#7C3AED; --purple-light:#EDE9FE;
+  --slate-900:#0F172A; --slate-800:#1E293B; --slate-700:#334155;
+  --slate-600:#475569; --slate-400:#94A3B8; --slate-300:#CBD5E1;
+  --slate-200:#E2E8F0; --slate-100:#F1F5F9; --slate-50:#F8FAFC;
+  --white:#FFFFFF;
+  --bg:var(--teal-50); --surface:var(--white);
+  --border:var(--slate-200);
+  --text-primary:var(--teal-900); --text-body:var(--slate-700);
+  --text-muted:var(--slate-600); --text-faint:var(--slate-400);
+  --shadow-xs:0 1px 2px rgba(15,118,110,.06);
+  --shadow-sm:0 1px 3px rgba(15,118,110,.08),0 4px 12px rgba(15,118,110,.06);
+  --shadow-md:0 4px 16px rgba(15,118,110,.10),0 1px 4px rgba(15,118,110,.08);
+  --shadow-lg:0 8px 32px rgba(15,118,110,.14),0 2px 8px rgba(15,118,110,.08);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-pill:999px;
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --z-nav:20; --z-modal:50;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: var(--font); background: var(--bg); color: var(--gray-700); font-size: 14px; }
-a { color: var(--blue); text-decoration: none; }
-a:hover { text-decoration: underline; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text-body);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+a{color:var(--teal-700);text-decoration:none;transition:color .2s ease-out;}
+a:hover{color:var(--teal-500);text-decoration:underline;}
+.app{display:flex;flex-direction:column;min-height:100vh;}
 
-/* ── LAYOUT ─────────────────────────────── */
-.app { display: flex; flex-direction: column; min-height: 100vh; }
-
-/* ── HEADER ─────────────────────────────── */
-.header {
-  background: linear-gradient(135deg, var(--navy) 0%, #2563eb 100%);
-  color: #fff; padding: 0 24px;
-  display: flex; align-items: center; justify-content: space-between; height: 64px;
-  position: sticky; top: 0; z-index: 100;
-  box-shadow: 0 2px 12px rgba(0,0,0,.2);
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,var(--teal-900) 0%,var(--teal-700) 55%,var(--blue-600) 100%);
+  color:#fff;padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:68px;position:sticky;top:0;z-index:var(--z-nav);
+  box-shadow:0 2px 20px rgba(15,118,110,.35);
 }
-.header-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
-.header-brand .emoji { font-size: 26px; }
-.header-sub { font-size: 11px; opacity: .75; font-weight: 400; }
-.header-actions { display: flex; gap: 8px; }
-
-/* ── NAV TABS ───────────────────────────── */
-.nav-tabs {
-  background: var(--card); border-bottom: 2px solid var(--gray-200);
-  display: flex; gap: 0; padding: 0 24px; overflow-x: auto;
+.header-brand{display:flex;align-items:center;gap:12px;}
+.header-logo{
+  width:38px;height:38px;border-radius:10px;
+  background:rgba(255,255,255,.15);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
 }
-.tab-btn {
-  padding: 14px 18px; font-size: 13px; font-weight: 500;
-  border: none; background: none; cursor: pointer;
-  color: var(--gray); border-bottom: 2px solid transparent; margin-bottom: -2px;
-  white-space: nowrap; transition: all .15s;
+.header-text-main{font-family:var(--font-display);font-size:19px;font-weight:600;letter-spacing:-.2px;line-height:1.2;}
+.header-text-sub{font-size:11px;opacity:.7;font-weight:400;letter-spacing:.3px;text-transform:uppercase;}
+.header-actions{display:flex;gap:8px;}
+
+/* NAV TABS */
+.nav-tabs{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;padding:0 24px;overflow-x:auto;scrollbar-width:none;
+  position:sticky;top:68px;z-index:var(--z-nav);box-shadow:var(--shadow-xs);
 }
-.tab-btn:hover { color: var(--navy); }
-.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
-
-/* ── MAIN CONTENT ───────────────────────── */
-.main { flex: 1; padding: 24px; max-width: 1400px; margin: 0 auto; width: 100%; }
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
-
-/* ── BUTTONS ────────────────────────────── */
-.btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 16px; border-radius: var(--radius-sm);
-  border: none; cursor: pointer; font-size: 13px; font-weight: 500;
-  transition: all .15s;
+.nav-tabs::-webkit-scrollbar{display:none;}
+.tab-btn{
+  padding:14px 16px;font-size:13px;font-weight:500;
+  border:none;background:none;cursor:pointer;color:var(--text-muted);
+  white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:color .2s ease-out,border-color .2s ease-out;font-family:var(--font-body);
 }
-.btn-primary { background: var(--blue); color: #fff; }
-.btn-primary:hover { background: var(--blue-dark); }
-.btn-success { background: var(--green); color: #fff; }
-.btn-success:hover { background: var(--green-dark); }
-.btn-ghost { background: transparent; color: var(--gray); border: 1px solid var(--gray-300); }
-.btn-ghost:hover { background: var(--gray-100); }
-.btn-danger { background: var(--red); color: #fff; }
-.btn-sm { padding: 5px 10px; font-size: 12px; }
+.tab-btn:hover{color:var(--teal-700);}
+.tab-btn.active{color:var(--teal-700);border-bottom-color:var(--teal-600);font-weight:600;}
 
-/* ── CARDS ──────────────────────────────── */
-.card {
-  background: var(--card); border-radius: var(--radius);
-  box-shadow: var(--shadow); padding: 20px;
+/* MAIN */
+.main{flex:1;padding:28px 24px;max-width:1440px;margin:0 auto;width:100%;}
+.tab-panel{display:none;animation:fadeIn .2s ease-out;}
+.tab-panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:24px;}
+.page-title{font-family:var(--font-display);font-size:24px;font-weight:600;color:var(--text-primary);line-height:1.2;}
+.page-subtitle{font-size:13px;color:var(--text-muted);margin-top:4px;line-height:1.5;}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 18px;border-radius:var(--r-sm);border:none;cursor:pointer;
+  font-size:13px;font-weight:500;font-family:var(--font-body);
+  transition:all .2s ease-out;white-space:nowrap;letter-spacing:.1px;
 }
-.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.card-title { font-size: 15px; font-weight: 600; color: var(--navy); }
-
-/* ── BADGES ─────────────────────────────── */
-.badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
-  letter-spacing: .3px; text-transform: uppercase;
+.btn-primary{
+  background:linear-gradient(135deg,var(--teal-700),var(--teal-600));
+  color:#fff;box-shadow:0 2px 8px rgba(15,118,110,.3);
 }
-.badge-exceptional { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
-.badge-priority { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-.badge-strong { background: var(--teal-light); color: #0f766e; border: 1px solid #99f6e4; }
-.badge-possible { background: var(--yellow-light); color: var(--yellow-dark); border: 1px solid #fde68a; }
-.badge-weak { background: var(--orange-light); color: var(--orange-dark); border: 1px solid #fed7aa; }
-.badge-eliminated { background: var(--red-light); color: var(--red-dark); border: 1px solid #fecaca; }
-.badge-research { background: var(--purple-light); color: #6d28d9; border: 1px solid #ddd6fe; }
+.btn-primary:hover{background:linear-gradient(135deg,var(--teal-800),var(--teal-700));box-shadow:0 4px 16px rgba(15,118,110,.4);transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1.5px solid var(--border);}
+.btn-ghost:hover{background:var(--slate-100);border-color:var(--slate-300);color:var(--text-body);}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-danger:hover{background:#b91c1c;}
+.btn-sm{padding:6px 12px;font-size:12px;}
 
-/* ── STAT GRID ──────────────────────────── */
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.stat-card {
-  background: var(--card); border-radius: var(--radius); padding: 18px;
-  box-shadow: var(--shadow); text-align: center;
+/* CARDS */
+.card{
+  background:var(--surface);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-sm);padding:22px;
+  border:1px solid rgba(20,184,166,.08);
+  transition:box-shadow .2s ease-out;
 }
-.stat-num { font-size: 36px; font-weight: 700; line-height: 1; }
-.stat-label { font-size: 12px; color: var(--gray); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
-.stat-green .stat-num { color: var(--green-dark); }
-.stat-blue .stat-num { color: var(--blue-dark); }
-.stat-red .stat-num { color: var(--red-dark); }
-.stat-yellow .stat-num { color: var(--yellow-dark); }
-.stat-purple .stat-num { color: #6d28d9; }
+.card:hover{box-shadow:var(--shadow-md);}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.card-title{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--text-primary);}
 
-/* ── PROPERTY CARD (grid view) ──────────── */
-.props-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
-.prop-card {
-  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
-  overflow: hidden; transition: box-shadow .15s;
-  border-top: 4px solid var(--gray-300);
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--r-pill);font-size:10.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;}
+.badge-exceptional{background:var(--emerald-light);color:var(--emerald-dark);border:1px solid #6EE7B7;}
+.badge-priority   {background:var(--blue-100);color:var(--blue-700);border:1px solid #93C5FD;}
+.badge-strong     {background:var(--teal-100);color:var(--teal-800);border:1px solid var(--teal-400);}
+.badge-possible   {background:var(--amber-light);color:var(--amber-dark);border:1px solid #FCD34D;}
+.badge-weak       {background:var(--orange-light);color:var(--orange);border:1px solid #FDBA74;}
+.badge-eliminated {background:var(--red-light);color:var(--red-dark);border:1px solid #FCA5A5;}
+.badge-research   {background:var(--purple-light);color:var(--purple);border:1px solid #C4B5FD;}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:28px;}
+.stat-card{
+  background:var(--surface);border-radius:var(--r-lg);padding:20px 18px;
+  box-shadow:var(--shadow-sm);border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  position:relative;overflow:hidden;
+  transition:box-shadow .2s ease-out,transform .2s ease-out;
 }
-.prop-card:hover { box-shadow: var(--shadow-lg); }
-.prop-card.status-exceptional { border-top-color: var(--green); }
-.prop-card.status-priority { border-top-color: var(--blue); }
-.prop-card.status-strong { border-top-color: var(--teal); }
-.prop-card.status-possible { border-top-color: var(--yellow); }
-.prop-card.status-weak { border-top-color: var(--orange); }
-.prop-card.status-eliminated { border-top-color: var(--red); opacity: .75; }
-.prop-card.status-research { border-top-color: var(--purple); }
+.stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r-lg) var(--r-lg) 0 0;}
+.stat-card-icon{width:36px;height:36px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.stat-num{font-size:34px;font-weight:700;line-height:1;letter-spacing:-1px;}
+.stat-label{font-size:11.5px;color:var(--text-muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px;}
+.stat-card.stat-teal::before {background:linear-gradient(90deg,var(--teal-500),var(--teal-400));}
+.stat-card.stat-teal .stat-card-icon{background:var(--teal-100);}
+.stat-card.stat-teal .stat-num{color:var(--teal-700);}
+.stat-card.stat-green::before{background:linear-gradient(90deg,var(--emerald),#34D399);}
+.stat-card.stat-green .stat-card-icon{background:var(--emerald-light);}
+.stat-card.stat-green .stat-num{color:var(--emerald);}
+.stat-card.stat-red::before  {background:linear-gradient(90deg,var(--red),#F87171);}
+.stat-card.stat-red .stat-card-icon{background:var(--red-light);}
+.stat-card.stat-red .stat-num{color:var(--red);}
+.stat-card.stat-amber::before{background:linear-gradient(90deg,var(--amber),#FCD34D);}
+.stat-card.stat-amber .stat-card-icon{background:var(--amber-light);}
+.stat-card.stat-amber .stat-num{color:var(--amber);}
+.stat-card.stat-purple::before{background:linear-gradient(90deg,var(--purple),#A78BFA);}
+.stat-card.stat-purple .stat-card-icon{background:var(--purple-light);}
+.stat-card.stat-purple .stat-num{color:var(--purple);}
 
-.prop-card-header { padding: 16px 16px 10px; display: flex; justify-content: space-between; align-items: flex-start; }
-.prop-name { font-size: 15px; font-weight: 700; color: var(--navy); }
-.prop-location { font-size: 12px; color: var(--gray); margin-top: 2px; }
-.prop-price { font-size: 15px; font-weight: 700; color: var(--green-dark); }
+/* DASHBOARD GRID */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:860px){.dash-grid{grid-template-columns:1fr;}}
 
-.prop-card-body { padding: 0 16px 12px; }
-.prop-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.pill {
-  font-size: 11px; padding: 2px 8px; border-radius: 20px;
-  background: var(--gray-100); color: var(--gray-700);
+/* TOP 5 LIST */
+.top5-list{display:flex;flex-direction:column;gap:8px;}
+.top5-item{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border-radius:var(--r-md);background:var(--slate-50);border:1px solid var(--border);
+  cursor:pointer;transition:all .2s ease-out;
 }
-.pill-pass { background: var(--green-light); color: var(--green-dark); }
-.pill-fail { background: var(--red-light); color: var(--red-dark); }
-.pill-warn { background: var(--yellow-light); color: var(--yellow-dark); }
-
-.prop-score-bar { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
-.score-bar-track { flex: 1; height: 6px; background: var(--gray-200); border-radius: 3px; overflow: hidden; }
-.score-bar-fill { height: 100%; border-radius: 3px; transition: width .3s; }
-.score-val { font-size: 13px; font-weight: 700; min-width: 36px; text-align: right; }
-
-.prop-rec { font-size: 12px; color: var(--gray-700); background: var(--gray-100); padding: 8px 10px; border-radius: var(--radius-sm); margin: 8px 0; line-height: 1.5; }
-.prop-next { font-size: 12px; color: var(--blue); font-style: italic; display: flex; align-items: center; gap: 4px; }
-
-.prop-card-footer {
-  padding: 10px 16px; border-top: 1px solid var(--gray-200);
-  display: flex; gap: 6px; justify-content: flex-end;
+.top5-item:hover{background:var(--teal-50);border-color:var(--teal-400);box-shadow:var(--shadow-xs);transform:translateX(2px);}
+.top5-rank{
+  width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal-700),var(--teal-500));
+  color:#fff;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 2px 6px rgba(15,118,110,.3);
 }
+.top5-info{flex:1;min-width:0;}
+.top5-name{font-size:13px;font-weight:600;color:var(--text-primary);}
+.top5-sub {font-size:11px;color:var(--text-muted);margin-top:2px;}
+.top5-score{font-size:18px;font-weight:700;flex-shrink:0;}
 
-/* ── SCORE COLOR UTIL ───────────────────── */
-.score-fill-exceptional { background: var(--green); }
-.score-fill-priority { background: var(--blue); }
-.score-fill-strong { background: var(--teal); }
-.score-fill-possible { background: var(--yellow); }
-.score-fill-weak { background: var(--orange); }
-.score-fill-eliminated { background: var(--red); }
-.score-fill-research { background: var(--purple); }
+/* ENV FLAGS */
+.env-flags{display:flex;flex-direction:column;gap:8px;}
+.env-flag-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);font-size:13px;font-weight:500;border:1px solid transparent;}
+.env-flag-high   {background:var(--red-light);color:var(--red-dark);border-color:#FCA5A5;}
+.env-flag-medium {background:var(--amber-light);color:var(--amber-dark);border-color:#FCD34D;}
+.env-flag-low    {background:var(--emerald-light);color:var(--emerald-dark);border-color:#6EE7B7;}
+.env-flag-unknown{background:var(--slate-100);color:var(--text-muted);border-color:var(--border);}
 
-/* ── FILTERS BAR ────────────────────────── */
-.filters-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
-.filter-btn {
-  padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--gray-300);
-  background: var(--card); cursor: pointer; font-size: 12px; font-weight: 500;
-  transition: all .15s; color: var(--gray-700);
+/* PROPERTY CARDS */
+.props-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;}
+.prop-card{
+  background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);
+  overflow:hidden;border:1px solid var(--border);border-left:4px solid var(--slate-300);
+  transition:box-shadow .2s ease-out,transform .2s ease-out;
+  display:flex;flex-direction:column;
 }
-.filter-btn.active { border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); }
-.filter-btn:hover { border-color: var(--blue); }
+.prop-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px);}
+.prop-card.status-exceptional{border-left-color:var(--emerald);}
+.prop-card.status-priority   {border-left-color:var(--blue-500);}
+.prop-card.status-strong     {border-left-color:var(--teal-500);}
+.prop-card.status-possible   {border-left-color:var(--amber);}
+.prop-card.status-weak       {border-left-color:var(--orange);}
+.prop-card.status-eliminated {border-left-color:var(--red);opacity:.78;}
+.prop-card.status-research   {border-left-color:var(--purple);}
+.prop-card-header{padding:18px 18px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.prop-name{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--text-primary);line-height:1.3;}
+.prop-location{font-size:11.5px;color:var(--text-muted);margin-top:3px;}
+.prop-price{font-size:14px;font-weight:700;color:var(--teal-700);}
+.prop-card-body{padding:0 18px 14px;flex:1;}
+.prop-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.pill{font-size:11px;padding:3px 9px;border-radius:var(--r-pill);background:var(--slate-100);color:var(--text-body);border:1px solid var(--border);font-weight:500;}
+.pill-pass{background:var(--teal-50);color:var(--teal-800);border-color:var(--teal-200);}
+.pill-fail{background:var(--red-light);color:var(--red-dark);border-color:#FCA5A5;}
+.prop-score-bar{display:flex;align-items:center;gap:10px;margin:10px 0;}
+.score-bar-track{flex:1;height:7px;background:var(--slate-200);border-radius:var(--r-pill);overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:var(--r-pill);transition:width .4s ease-out;}
+.score-bar-fill.score-fill-exceptional{background:linear-gradient(90deg,var(--emerald),#34D399);}
+.score-bar-fill.score-fill-priority   {background:linear-gradient(90deg,var(--blue-700),var(--blue-500));}
+.score-bar-fill.score-fill-strong     {background:linear-gradient(90deg,var(--teal-700),var(--teal-400));}
+.score-bar-fill.score-fill-possible   {background:linear-gradient(90deg,var(--amber),#FCD34D);}
+.score-bar-fill.score-fill-weak       {background:linear-gradient(90deg,var(--orange),#FB923C);}
+.score-bar-fill.score-fill-eliminated {background:linear-gradient(90deg,var(--red),#F87171);}
+.score-bar-fill.score-fill-research   {background:linear-gradient(90deg,var(--purple),#A78BFA);}
+.score-val{font-size:14px;font-weight:700;min-width:32px;text-align:right;}
+.prop-rec{font-size:12px;color:var(--text-body);background:var(--slate-50);border:1px solid var(--border);padding:9px 11px;border-radius:var(--r-sm);line-height:1.55;margin:8px 0;}
+.prop-next{font-size:12px;color:var(--teal-700);display:flex;align-items:flex-start;gap:6px;font-style:italic;margin-top:4px;}
+.prop-next::before{content:"\2192";flex-shrink:0;}
+.prop-card-footer{padding:10px 18px 14px;display:flex;gap:6px;justify-content:flex-end;border-top:1px solid var(--border);margin-top:auto;}
 
-/* ── DASHBOARD SECTIONS ─────────────────── */
-.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-@media (max-width: 800px) { .dash-grid { grid-template-columns: 1fr; } }
+/* FILTERS BAR */
+.filters-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:22px;padding:14px 16px;background:var(--surface);border-radius:var(--r-md);border:1px solid var(--border);box-shadow:var(--shadow-xs);}
+.filters-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-right:4px;}
+.filter-btn{padding:5px 14px;border-radius:var(--r-pill);border:1.5px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:500;font-family:var(--font-body);color:var(--text-body);transition:all .2s ease-out;}
+.filter-btn:hover{border-color:var(--teal-500);color:var(--teal-700);background:var(--teal-50);}
+.filter-btn.active{border-color:var(--teal-600);background:var(--teal-50);color:var(--teal-800);font-weight:600;}
 
-.top5-list { display: flex; flex-direction: column; gap: 8px; }
-.top5-item {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-  border-radius: var(--radius-sm); background: var(--gray-100);
-  cursor: pointer; transition: background .15s;
-}
-.top5-item:hover { background: var(--blue-light); }
-.top5-rank {
-  width: 24px; height: 24px; border-radius: 50%; background: var(--navy);
-  color: #fff; font-size: 12px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
-.top5-info { flex: 1; }
-.top5-name { font-size: 13px; font-weight: 600; }
-.top5-sub { font-size: 11px; color: var(--gray); }
-.top5-score { font-size: 16px; font-weight: 700; }
+/* PASS/FAIL GRID */
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
+.pf-item{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:var(--r-sm);border:1.5px solid var(--border);transition:all .2s ease-out;}
+.pf-item.pass   {border-color:#6EE7B7;background:var(--emerald-light);}
+.pf-item.fail   {border-color:#FCA5A5;background:var(--red-light);}
+.pf-item.unknown{border-color:var(--border);background:var(--slate-50);}
+.pf-icon{font-size:16px;flex-shrink:0;}
+.pf-label{font-size:12.5px;font-weight:500;color:var(--text-body);}
 
-.env-flags { display: flex; flex-direction: column; gap: 6px; }
-.env-flag-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); }
-.env-flag-high { background: var(--red-light); }
-.env-flag-medium { background: var(--yellow-light); }
-.env-flag-low { background: var(--green-light); }
-.env-flag-unknown { background: var(--gray-100); }
+/* SCORE TABLE */
+.score-table{width:100%;border-collapse:collapse;font-size:13px;}
+.score-table th,.score-table td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--border);}
+.score-table th{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);background:var(--slate-50);font-weight:600;}
+.score-table tbody tr:hover td{background:var(--teal-50);}
+.score-table tfoot td{font-weight:700;background:var(--teal-50);border-bottom:none;}
 
-/* ── MODAL ──────────────────────────────── */
-.modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,.45);
-  z-index: 200; display: none; align-items: center; justify-content: center;
-  padding: 20px;
-}
-.modal-overlay.open { display: flex; }
-.modal {
-  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-lg);
-  width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto;
-}
-.modal-header {
-  padding: 20px 24px 16px; border-bottom: 1px solid var(--gray-200);
-  display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card); z-index: 1;
-}
-.modal-title { font-size: 17px; font-weight: 700; color: var(--navy); }
-.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--gray); line-height: 1; }
-.modal-body { padding: 20px 24px; }
-.modal-footer { padding: 16px 24px; border-top: 1px solid var(--gray-200); display: flex; gap: 8px; justify-content: flex-end; }
+/* ENV GRID */
+.env-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+.env-item{padding:14px 12px;border-radius:var(--r-md);text-align:center;border:1.5px solid var(--border);transition:all .2s ease-out;}
+.env-item.risk-low    {border-color:#6EE7B7;background:var(--emerald-light);}
+.env-item.risk-medium {border-color:#FCD34D;background:var(--amber-light);}
+.env-item.risk-high   {border-color:#FCA5A5;background:var(--red-light);}
+.env-item.risk-unknown{border-color:var(--border);background:var(--slate-50);}
+.env-icon{font-size:22px;margin-bottom:6px;line-height:1;}
+.env-name{font-size:12px;font-weight:600;color:var(--text-body);}
+.env-val {font-size:11px;color:var(--text-muted);margin-top:2px;}
 
-/* ── FORM ───────────────────────────────── */
-.form-section { margin-bottom: 24px; }
-.form-section-title {
-  font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
-  color: var(--gray); border-bottom: 1px solid var(--gray-200); padding-bottom: 8px; margin-bottom: 14px;
-}
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-@media (max-width: 600px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
-.form-group { display: flex; flex-direction: column; gap: 4px; }
-.form-group.full { grid-column: 1/-1; }
-.form-label { font-size: 12px; font-weight: 500; color: var(--gray-700); }
-.form-input, .form-select, .form-textarea {
-  padding: 8px 10px; border: 1.5px solid var(--gray-300); border-radius: var(--radius-sm);
-  font-size: 13px; font-family: var(--font); transition: border-color .15s;
-  background: var(--card); color: var(--gray-700);
-}
-.form-input:focus, .form-select:focus, .form-textarea:focus {
-  outline: none; border-color: var(--blue);
-}
-.form-textarea { resize: vertical; min-height: 64px; }
+/* NOTES */
+.notes-list{display:flex;flex-direction:column;gap:12px;}
+.note-item{background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:16px 18px;border:1px solid var(--border);border-left:3px solid var(--teal-500);}
+.note-meta{font-size:11px;color:var(--text-muted);margin-bottom:7px;font-weight:500;}
+.note-text{font-size:13px;line-height:1.65;color:var(--text-body);}
 
-/* ── PASS/FAIL GRID ─────────────────────── */
-.pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.pf-item {
-  display: flex; align-items: center; gap: 8px; padding: 10px 12px;
-  border-radius: var(--radius-sm); border: 1.5px solid var(--gray-200);
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:var(--z-modal);display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;animation:overlayIn .2s ease-out;}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-lg),0 0 0 1px rgba(15,118,110,.08);width:100%;max-width:780px;max-height:92vh;overflow-y:auto;animation:modalIn .2s ease-out;}
+@keyframes modalIn{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{padding:22px 26px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:1;border-radius:var(--r-xl) var(--r-xl) 0 0;}
+.modal-title{font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--text-primary);}
+.modal-close{width:32px;height:32px;border-radius:50%;background:var(--slate-100);border:none;cursor:pointer;font-size:18px;color:var(--text-muted);line-height:1;display:flex;align-items:center;justify-content:center;transition:all .2s ease-out;}
+.modal-close:hover{background:var(--slate-200);color:var(--text-body);}
+.modal-body{padding:22px 26px;}
+.modal-footer{padding:16px 26px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+
+/* FORM */
+.form-section{margin-bottom:26px;}
+.form-section-title{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);padding-bottom:9px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.form-section-title::before{content:'';display:block;width:3px;height:14px;background:var(--teal-500);border-radius:2px;}
+.form-grid  {display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;}
+@media(max-width:620px){.form-grid,.form-grid-3{grid-template-columns:1fr;}}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+.form-label{font-size:12px;font-weight:500;color:var(--slate-700);}
+.form-input,.form-select,.form-textarea{padding:9px 12px;border:1.5px solid var(--slate-300);border-radius:var(--r-sm);font-size:13px;font-family:var(--font-body);color:var(--text-body);background:var(--white);transition:border-color .2s ease-out,box-shadow .2s ease-out;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 3px rgba(20,184,166,.12);}
+.form-textarea{resize:vertical;min-height:68px;line-height:1.55;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:64px 20px;color:var(--text-muted);background:var(--surface);border-radius:var(--r-lg);border:2px dashed var(--border);}
+.empty-state .emoji{font-size:44px;display:block;margin-bottom:14px;}
+.empty-state h3{font-family:var(--font-display);font-size:18px;color:var(--text-primary);margin-bottom:6px;}
+.empty-state p{font-size:13px;line-height:1.6;}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .main{padding:16px;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .props-grid{grid-template-columns:1fr;}
+  .header{padding:0 16px;}
+  .header-text-sub{display:none;}
 }
-.pf-item.pass { border-color: var(--green); background: var(--green-light); }
-.pf-item.fail { border-color: var(--red); background: var(--red-light); }
-.pf-item.unknown { border-color: var(--gray-300); background: var(--gray-100); }
-.pf-icon { font-size: 16px; flex-shrink: 0; }
-.pf-label { font-size: 12px; font-weight: 500; }
-
-/* ── SCORING TABLE ──────────────────────── */
-.score-table { width: 100%; border-collapse: collapse; }
-.score-table th, .score-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--gray-200); font-size: 13px; }
-.score-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--gray); background: var(--gray-100); }
-.score-table tr:last-child td { border-bottom: none; }
-.score-table tr:hover td { background: var(--gray-100); }
-.score-star { color: var(--yellow); }
-
-/* ── ENV SCREENING ──────────────────────── */
-.env-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-.env-item {
-  padding: 12px; border-radius: var(--radius-sm); text-align: center;
-  border: 1.5px solid var(--gray-200);
-}
-.env-item.risk-low { border-color: var(--green); background: var(--green-light); }
-.env-item.risk-medium { border-color: var(--yellow); background: var(--yellow-light); }
-.env-item.risk-high { border-color: var(--red); background: var(--red-light); }
-.env-item.risk-unknown { border-color: var(--gray-300); background: var(--gray-100); }
-.env-icon { font-size: 24px; margin-bottom: 4px; }
-.env-name { font-size: 12px; font-weight: 600; }
-.env-val { font-size: 11px; color: var(--gray); }
-
-/* ── NOTES ──────────────────────────────── */
-.notes-list { display: flex; flex-direction: column; gap: 12px; }
-.note-item { background: var(--card); border-radius: var(--radius-sm); box-shadow: var(--shadow); padding: 14px 16px; }
-.note-meta { font-size: 11px; color: var(--gray); margin-bottom: 6px; }
-.note-text { font-size: 13px; line-height: 1.6; }
-
-/* ── EMPTY STATE ────────────────────────── */
-.empty-state { text-align: center; padding: 60px 20px; color: var(--gray); }
-.empty-state .emoji { font-size: 48px; display: block; margin-bottom: 12px; }
-.empty-state h3 { font-size: 17px; color: var(--gray-700); margin-bottom: 6px; }
-
-/* ── PROGRESS CIRCLES ───────────────────── */
-.prog-circle { position: relative; display: inline-block; }
-.prog-circle svg { transform: rotate(-90deg); }
-.prog-circle .prog-text {
-  position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  font-size: 20px; font-weight: 700; color: var(--navy);
-}
-.prog-circle .prog-sub { font-size: 10px; color: var(--gray); }
-
-/* ── RESPONSIVE TWEAKS ──────────────────── */
-@media (max-width: 600px) {
-  .main { padding: 12px; }
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .props-grid { grid-template-columns: 1fr; }
-}
-
-/* ── TOOLTIP ────────────────────────────── */
-[data-tip] { position: relative; cursor: help; }
-[data-tip]:hover::after {
-  content: attr(data-tip);
-  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
-  background: var(--gray-700); color: #fff; padding: 4px 8px; border-radius: 5px;
-  font-size: 11px; white-space: nowrap; z-index: 99;
-}
+/* ACCESSIBILITY */
+*:focus-visible{outline:2px solid var(--teal-500);outline-offset:2px;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
 </style>
 </head>
 <body>
 <div class="app">
 
-<!-- HEADER -->
 <header class="header">
   <div class="header-brand">
-    <span class="emoji">🏡</span>
+    <div class="header-logo">&#127968;</div>
     <div>
-      <div>Camp Flip Flop</div>
-      <div class="header-sub">Home Search Command Center</div>
+      <div class="header-text-main">Camp Flip Flop</div>
+      <div class="header-text-sub">Home Search Command Center</div>
     </div>
   </div>
   <div class="header-actions">
-    <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Add Property</button>
-    <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Export</button>
+    <button class="btn btn-sm" style="color:#fff;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);" onclick="exportData()">Export CSV</button>
+    <button class="btn btn-sm" style="color:#fff;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);font-weight:600;" onclick="openAddModal()">+ Add Property</button>
   </div>
 </header>
 
-<!-- NAV TABS -->
 <nav class="nav-tabs">
-  <button class="tab-btn active" data-tab="dashboard">🏠 Dashboard</button>
-  <button class="tab-btn" data-tab="tracker">📋 Property Tracker</button>
-  <button class="tab-btn" data-tab="dealbreakers">✅ Dealbreakers</button>
-  <button class="tab-btn" data-tab="scoring">⭐ Scoring</button>
-  <button class="tab-btn" data-tab="environmental">🌿 Environmental</button>
-  <button class="tab-btn" data-tab="notes">📝 Research Notes</button>
-  <button class="tab-btn" data-tab="favorites">❤️ Favorites</button>
-  <button class="tab-btn" data-tab="eliminated">🚫 Eliminated</button>
+  <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+  <button class="tab-btn" data-tab="tracker">Property Tracker</button>
+  <button class="tab-btn" data-tab="dealbreakers">Dealbreakers</button>
+  <button class="tab-btn" data-tab="scoring">Scoring</button>
+  <button class="tab-btn" data-tab="environmental">Environmental</button>
+  <button class="tab-btn" data-tab="notes">Research Notes</button>
+  <button class="tab-btn" data-tab="favorites">Favorites</button>
+  <button class="tab-btn" data-tab="eliminated">Eliminated</button>
 </nav>
 
-<!-- MAIN -->
 <main class="main">
 
-  <!-- ═══════════════════════════════════════ DASHBOARD ═══ -->
+  <!-- DASHBOARD -->
   <div id="tab-dashboard" class="tab-panel active">
-    <div style="margin-bottom:24px;">
-      <h1 style="font-size:22px;font-weight:700;color:var(--navy);margin-bottom:4px;">Welcome to Camp Flip Flop 🏊</h1>
-      <p style="color:var(--gray);font-size:13px;">Your personal command center for finding the perfect lakefront second home in the Southeast.</p>
+    <div class="page-header">
+      <h1 class="page-title">Welcome Back, Len</h1>
+      <p class="page-subtitle">Your command center for finding the perfect lakefront second home in the Southeast.</p>
     </div>
-
-    <!-- STAT CARDS -->
     <div class="stat-grid" id="dash-stats"></div>
-
-    <!-- MAIN DASH GRID -->
     <div class="dash-grid">
-      <!-- Top 5 -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">🏆 Top Candidates by Score</span>
-          <button class="btn btn-ghost btn-sm" onclick="showTab('tracker')">View All →</button>
+          <span class="card-title">Top Candidates by Score</span>
+          <button class="btn btn-ghost btn-sm" onclick="showTab('tracker')">View All</button>
         </div>
         <div id="dash-top5" class="top5-list"></div>
       </div>
-
-      <!-- Category Leaders -->
       <div class="card">
-        <div class="card-header"><span class="card-title">🎯 Category Leaders</span></div>
+        <div class="card-header"><span class="card-title">Category Leaders</span></div>
         <div id="dash-leaders"></div>
       </div>
-
-      <!-- Environmental Flags -->
       <div class="card">
-        <div class="card-header"><span class="card-title">⚠️ Environmental Risk Summary</span></div>
+        <div class="card-header"><span class="card-title">Environmental Risk Summary</span></div>
         <div id="dash-env" class="env-flags"></div>
       </div>
-
-      <!-- Research Needed -->
       <div class="card">
-        <div class="card-header"><span class="card-title">🔍 Needs Research</span></div>
+        <div class="card-header"><span class="card-title">Needs Research</span></div>
         <div id="dash-research" class="top5-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- ═══════════════════════════════════════ TRACKER ═══ -->
+  <!-- TRACKER -->
   <div id="tab-tracker" class="tab-panel">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
-      <h2 style="font-size:18px;font-weight:700;color:var(--navy);">Property Tracker</h2>
+    <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h2 class="page-title">Property Tracker</h2>
+        <p class="page-subtitle">All properties, scored and ranked against your requirements.</p>
+      </div>
       <button class="btn btn-primary" onclick="openAddModal()">+ Add Property</button>
     </div>
     <div class="filters-bar" id="tracker-filters">
-      <span style="font-size:12px;color:var(--gray);font-weight:500;">Filter:</span>
-      <button class="filter-btn active" data-filter="all">All</button>
-      <button class="filter-btn" data-filter="exceptional">⭐ Exceptional</button>
-      <button class="filter-btn" data-filter="priority">🔵 Priority</button>
-      <button class="filter-btn" data-filter="strong">🟢 Strong</button>
-      <button class="filter-btn" data-filter="possible">🟡 Possible</button>
-      <button class="filter-btn" data-filter="research">🔍 Needs Research</button>
-      <button class="filter-btn" data-filter="eliminated">🚫 Eliminated</button>
+      <span class="filters-label">Filter:</span>
+      <button class="filter-btn active" data-filter="all">All Properties</button>
+      <button class="filter-btn" data-filter="exceptional">Exceptional</button>
+      <button class="filter-btn" data-filter="priority">Priority</button>
+      <button class="filter-btn" data-filter="strong">Strong</button>
+      <button class="filter-btn" data-filter="possible">Possible</button>
+      <button class="filter-btn" data-filter="research">Needs Research</button>
+      <button class="filter-btn" data-filter="eliminated">Eliminated</button>
     </div>
     <div class="props-grid" id="props-grid"></div>
   </div>
 
-  <!-- ═══════════════════════════════════════ DEALBREAKERS ═══ -->
+  <!-- DEALBREAKERS -->
   <div id="tab-dealbreakers" class="tab-panel">
-    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px;">Dealbreaker Checklist</h2>
-    <p style="color:var(--gray);font-size:13px;margin-bottom:20px;">A single failure on any of these automatically eliminates a property from consideration.</p>
-    <div id="db-select-wrap" style="margin-bottom:16px;">
-      <label class="form-label">Select Property to Review: </label>
-      <select class="form-select" id="db-prop-select" onchange="renderDealbreakers()" style="margin-left:8px;max-width:300px;"></select>
+    <div class="page-header">
+      <h2 class="page-title">Dealbreaker Checklist</h2>
+      <p class="page-subtitle">A single failure automatically eliminates a property from consideration.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+      <label class="form-label">Select Property:</label>
+      <select class="form-select" id="db-prop-select" onchange="renderDealbreakers()" style="max-width:320px;"></select>
     </div>
     <div id="db-content"></div>
   </div>
 
-  <!-- ═══════════════════════════════════════ SCORING ═══ -->
+  <!-- SCORING -->
   <div id="tab-scoring" class="tab-panel">
-    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px;">Scoring Model</h2>
-    <p style="color:var(--gray);font-size:13px;margin-bottom:20px;">Camp Flip Flop Fit Score — weighted 1–5 ratings across 16 categories.</p>
-    <div style="margin-bottom:16px;">
-      <select class="form-select" id="score-prop-select" onchange="renderScoring()" style="max-width:300px;"></select>
+    <div class="page-header">
+      <h2 class="page-title">Scoring Model</h2>
+      <p class="page-subtitle">Camp Flip Flop Fit Score — weighted 1&#8211;5 ratings across 16 categories.</p>
+    </div>
+    <div style="margin-bottom:20px;">
+      <select class="form-select" id="score-prop-select" onchange="renderScoring()" style="max-width:320px;"></select>
     </div>
     <div id="score-content"></div>
   </div>
 
-  <!-- ═══════════════════════════════════════ ENVIRONMENTAL ═══ -->
+  <!-- ENVIRONMENTAL -->
   <div id="tab-environmental" class="tab-panel">
-    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px;">Environmental Screening</h2>
-    <p style="color:var(--gray);font-size:13px;margin-bottom:20px;">Health, safety, and environmental risk assessment for each property.</p>
+    <div class="page-header">
+      <h2 class="page-title">Environmental Screening</h2>
+      <p class="page-subtitle">Health, safety, and environmental risk assessment for each property.</p>
+    </div>
     <div id="env-content"></div>
   </div>
 
-  <!-- ═══════════════════════════════════════ NOTES ═══ -->
+  <!-- NOTES -->
   <div id="tab-notes" class="tab-panel">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-      <h2 style="font-size:18px;font-weight:700;color:var(--navy);">Research Notes</h2>
+    <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h2 class="page-title">Research Notes</h2>
+        <p class="page-subtitle">Your findings, observations, and links.</p>
+      </div>
       <button class="btn btn-primary" onclick="openNoteModal()">+ Add Note</button>
     </div>
     <div id="notes-list" class="notes-list"></div>
   </div>
 
-  <!-- ═══════════════════════════════════════ FAVORITES ═══ -->
+  <!-- FAVORITES -->
   <div id="tab-favorites" class="tab-panel">
-    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:16px;">❤️ Saved Favorites</h2>
+    <div class="page-header">
+      <h2 class="page-title">Saved Favorites</h2>
+      <p class="page-subtitle">Properties you&#8217;ve marked as favorites.</p>
+    </div>
     <div class="props-grid" id="favorites-grid"></div>
   </div>
 
-  <!-- ═══════════════════════════════════════ ELIMINATED ═══ -->
+  <!-- ELIMINATED -->
   <div id="tab-eliminated" class="tab-panel">
-    <h2 style="font-size:18px;font-weight:700;color:var(--navy);margin-bottom:16px;">🚫 Eliminated Properties</h2>
-    <p style="color:var(--gray);font-size:13px;margin-bottom:20px;">Properties that failed one or more dealbreakers.</p>
+    <div class="page-header">
+      <h2 class="page-title">Eliminated Properties</h2>
+      <p class="page-subtitle">Properties that failed one or more dealbreakers.</p>
+    </div>
     <div class="props-grid" id="eliminated-grid"></div>
   </div>
 
 </main>
-</div><!-- .app -->
+</div>
 
-<!-- ═══════════════ ADD / EDIT MODAL ═══════════════ -->
+<!-- ADD/EDIT MODAL -->
 <div class="modal-overlay" id="prop-modal">
 <div class="modal">
   <div class="modal-header">
     <span class="modal-title" id="modal-title">Add Property</span>
-    <button class="modal-close" onclick="closeModal('prop-modal')">×</button>
+    <button class="modal-close" onclick="closeModal('prop-modal')" aria-label="Close">&#215;</button>
   </div>
   <div class="modal-body">
     <input type="hidden" id="edit-id">
-
-    <!-- BASIC INFO -->
     <div class="form-section">
       <div class="form-section-title">Basic Info</div>
       <div class="form-grid">
@@ -483,18 +488,13 @@ a:hover { text-decoration: underline; }
         <div class="form-group"><label class="form-label">Community / Neighborhood</label><input class="form-input" id="f-community"></div>
         <div class="form-group"><label class="form-label">City</label><input class="form-input" id="f-city"></div>
         <div class="form-group"><label class="form-label">State</label>
-          <select class="form-select" id="f-state">
-            <option value="">Select...</option>
-            <option>Virginia</option><option>North Carolina</option><option>South Carolina</option>
-          </select>
+          <select class="form-select" id="f-state"><option value="">Select...</option><option>Virginia</option><option>North Carolina</option><option>South Carolina</option></select>
         </div>
-        <div class="form-group"><label class="form-label">Listing Price</label><input class="form-input" id="f-price" placeholder="$0" type="text"></div>
-        <div class="form-group"><label class="form-label">HOA (monthly)</label><input class="form-input" id="f-hoa" placeholder="$0/mo" type="text"></div>
+        <div class="form-group"><label class="form-label">Listing Price</label><input class="form-input" id="f-price" placeholder="$0"></div>
+        <div class="form-group"><label class="form-label">HOA (monthly)</label><input class="form-input" id="f-hoa" placeholder="$0/mo"></div>
         <div class="form-group full"><label class="form-label">Listing URL</label><input class="form-input" id="f-url" placeholder="https://..."></div>
       </div>
     </div>
-
-    <!-- HOME DETAILS -->
     <div class="form-section">
       <div class="form-section-title">Home Details</div>
       <div class="form-grid-3">
@@ -503,59 +503,34 @@ a:hover { text-decoration: underline; }
         <div class="form-group"><label class="form-label">Sq Footage</label><input class="form-input" id="f-sqft" type="number"></div>
         <div class="form-group"><label class="form-label">Lot Size (acres)</label><input class="form-input" id="f-lot" type="number" step=".1"></div>
         <div class="form-group"><label class="form-label">Garage</label>
-          <select class="form-select" id="f-garage">
-            <option value="">Select...</option>
-            <option>2-car oversized</option><option>3-car</option><option>4-car</option><option>1-car</option><option>None</option>
-          </select>
+          <select class="form-select" id="f-garage"><option value="">Select...</option><option>2-car oversized</option><option>3-car</option><option>4-car</option><option>1-car</option><option>None</option></select>
         </div>
         <div class="form-group"><label class="form-label">Pool Status</label>
-          <select class="form-select" id="f-pool">
-            <option value="">Select...</option>
-            <option>Existing in-ground</option><option>Pool feasible</option><option>No pool / not feasible</option><option>Unknown</option>
-          </select>
+          <select class="form-select" id="f-pool"><option value="">Select...</option><option>Existing in-ground</option><option>Pool feasible</option><option>No pool / not feasible</option><option>Unknown</option></select>
         </div>
         <div class="form-group"><label class="form-label">Tankless Water Heater</label>
-          <select class="form-select" id="f-tankless">
-            <option value="">Select...</option>
-            <option>Yes</option><option>No</option><option>Unknown</option>
-          </select>
+          <select class="form-select" id="f-tankless"><option value="">Select...</option><option>Yes</option><option>No</option><option>Unknown</option></select>
         </div>
         <div class="form-group"><label class="form-label">Fiber Internet</label>
-          <select class="form-select" id="f-fiber">
-            <option value="">Select...</option>
-            <option>Available</option><option>Not available</option><option>Unknown</option>
-          </select>
+          <select class="form-select" id="f-fiber"><option value="">Select...</option><option>Available</option><option>Not available</option><option>Unknown</option></select>
         </div>
       </div>
     </div>
-
-    <!-- WATER ACCESS -->
     <div class="form-section">
       <div class="form-section-title">Water Access</div>
       <div class="form-grid">
         <div class="form-group"><label class="form-label">Waterfront / Lake Access</label>
-          <select class="form-select" id="f-waterfront">
-            <option value="">Select...</option>
-            <option>Direct waterfront</option><option>Water view</option><option>Community lake access</option><option>None</option>
-          </select>
+          <select class="form-select" id="f-waterfront"><option value="">Select...</option><option>Direct waterfront</option><option>Water view</option><option>Community lake access</option><option>None</option></select>
         </div>
         <div class="form-group"><label class="form-label">Dock / Boathouse</label>
-          <select class="form-select" id="f-dock">
-            <option value="">Select...</option>
-            <option>Private dock existing</option><option>Boathouse existing</option><option>Dock potential</option><option>Community dock</option><option>None</option>
-          </select>
+          <select class="form-select" id="f-dock"><option value="">Select...</option><option>Private dock existing</option><option>Boathouse existing</option><option>Dock potential</option><option>Community dock</option><option>None</option></select>
         </div>
         <div class="form-group"><label class="form-label">Lake / Water Body</label><input class="form-input" id="f-lake" placeholder="e.g. Smith Mountain Lake"></div>
         <div class="form-group"><label class="form-label">Deep Water Access</label>
-          <select class="form-select" id="f-deepwater">
-            <option value="">Select...</option>
-            <option>Yes</option><option>No</option><option>Unknown</option>
-          </select>
+          <select class="form-select" id="f-deepwater"><option value="">Select...</option><option>Yes</option><option>No</option><option>Unknown</option></select>
         </div>
       </div>
     </div>
-
-    <!-- DISTANCES -->
     <div class="form-section">
       <div class="form-section-title">Distance Checks (driving hours)</div>
       <div class="form-grid-3">
@@ -565,89 +540,44 @@ a:hover { text-decoration: underline; }
         <div class="form-group"><label class="form-label">Nearest Airport</label><input class="form-input" id="f-airport-name" placeholder="CLT, RDU, CHS..."></div>
         <div class="form-group"><label class="form-label">Nearest Hospital</label><input class="form-input" id="f-hospital-name" placeholder="Duke, Atrium..."></div>
         <div class="form-group"><label class="form-label">Target Nearby?</label>
-          <select class="form-select" id="f-target">
-            <option value="">Select...</option>
-            <option>Yes (within 30 min)</option><option>Yes (30–45 min)</option><option>No</option><option>Unknown</option>
-          </select>
+          <select class="form-select" id="f-target"><option value="">Select...</option><option>Yes (within 30 min)</option><option>Yes (30-45 min)</option><option>No</option><option>Unknown</option></select>
         </div>
       </div>
     </div>
-
-    <!-- DEALBREAKERS -->
     <div class="form-section">
       <div class="form-section-title">Dealbreaker Checks</div>
       <div class="form-grid">
-        <div class="form-group"><label class="form-label">South of Chantilly, VA</label>
-          <select class="form-select" id="db-south"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">North of Georgia</label>
-          <select class="form-select" id="db-north"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">In VA, NC, or SC</label>
-          <select class="form-select" id="db-state"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Beach ≤ 3 hrs</label>
-          <select class="form-select" id="db-beach"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Airport ≤ 1 hr</label>
-          <select class="form-select" id="db-airport"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Hospital ≤ 1 hr</label>
-          <select class="form-select" id="db-hospital"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Safe Environment</label>
-          <select class="form-select" id="db-safe"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Moderate Climate</label>
-          <select class="form-select" id="db-climate"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Strong Community Feel</label>
-          <select class="form-select" id="db-community"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">No Cancer Cluster / Env Flags</label>
-          <select class="form-select" id="db-env"><option value="">?</option><option value="pass">✅ Pass</option><option value="fail">❌ Fail</option></select>
-        </div>
+        <div class="form-group"><label class="form-label">South of Chantilly, VA</label><select class="form-select" id="db-south"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        <div class="form-group"><label class="form-label">North of Georgia</label><select class="form-select" id="db-north"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        <div class="form-group"><label class="form-label">In VA, NC, or SC</label><select class="form-select" id="db-state"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        <div class="form-group"><label class="form-label">Beach &#8804; 3 hrs</label><select class="form-select" id="db-beach"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        <div class="form-group"><label class="form-label">Airport &#8804; 1 hr</label><select class="form-select" id="db-airport"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        <div class="form-group"><label class="form-label">Hospital &#8804; 1 hr</label><select class="form-select" id="db-hospital"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        <div class="form-group"><label class="form-label">Safe Environment</label><select class="form-select" id="db-safe"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        <div class="form-group"><label class="form-label">Moderate Climate</label><select class="form-select" id="db-climate"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        <div class="form-group"><label class="form-label">Strong Community Feel</label><select class="form-select" id="db-community"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        <div class="form-group"><label class="form-label">No Cancer Cluster / Env Flags</label><select class="form-select" id="db-env"><option value="">?</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
       </div>
     </div>
-
-    <!-- SCORES -->
     <div class="form-section">
-      <div class="form-section-title">Category Scores (1–5 each)</div>
+      <div class="form-section-title">Category Scores (1&#8211;5 each)</div>
       <div class="form-grid-3" id="score-inputs"></div>
     </div>
-
-    <!-- ENVIRONMENTAL -->
     <div class="form-section">
       <div class="form-section-title">Environmental Screening</div>
       <div class="form-grid">
-        <div class="form-group"><label class="form-label">Cancer Cluster Concern</label>
-          <select class="form-select" id="env-cancer"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">EPA Superfund within 10 mi</label>
-          <select class="form-select" id="env-superfund"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Major Industrial Site Nearby</label>
-          <select class="form-select" id="env-industrial"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Coal Ash Basin Nearby</label>
-          <select class="form-select" id="env-coal"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Water Quality Concern</label>
-          <select class="form-select" id="env-water"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Air Quality Concern</label>
-          <select class="form-select" id="env-air"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select>
-        </div>
-        <div class="form-group"><label class="form-label">Overall Env Risk</label>
-          <select class="form-select" id="env-overall"><option value="unknown">Unknown</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
-        </div>
+        <div class="form-group"><label class="form-label">Cancer Cluster Concern</label><select class="form-select" id="env-cancer"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+        <div class="form-group"><label class="form-label">EPA Superfund within 10 mi</label><select class="form-select" id="env-superfund"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+        <div class="form-group"><label class="form-label">Major Industrial Site Nearby</label><select class="form-select" id="env-industrial"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+        <div class="form-group"><label class="form-label">Coal Ash Basin Nearby</label><select class="form-select" id="env-coal"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+        <div class="form-group"><label class="form-label">Water Quality Concern</label><select class="form-select" id="env-water"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+        <div class="form-group"><label class="form-label">Air Quality Concern</label><select class="form-select" id="env-air"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+        <div class="form-group"><label class="form-label">Overall Env Risk</label><select class="form-select" id="env-overall"><option value="unknown">Unknown</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
         <div class="form-group"><label class="form-label">Env Source Links</label><input class="form-input" id="env-sources" placeholder="URL or notes"></div>
       </div>
     </div>
-
-    <!-- NOTES -->
     <div class="form-section">
-      <div class="form-section-title">Notes & Status</div>
+      <div class="form-section-title">Notes &amp; Status</div>
       <div class="form-grid">
         <div class="form-group"><label class="form-label">Safety Notes</label><textarea class="form-textarea" id="f-safety-notes"></textarea></div>
         <div class="form-group"><label class="form-label">Community Feel Notes</label><textarea class="form-textarea" id="f-community-notes"></textarea></div>
@@ -656,26 +586,20 @@ a:hover { text-decoration: underline; }
         <div class="form-group"><label class="form-label">Next Action</label><input class="form-input" id="f-next-action" placeholder="e.g. Schedule visit, Research HOA rules..."></div>
         <div class="form-group"><label class="form-label">Overall Status</label>
           <select class="form-select" id="f-status">
-            <option value="research">Needs Research</option>
-            <option value="possible">Possible</option>
-            <option value="strong">Strong</option>
-            <option value="priority">Priority</option>
-            <option value="exceptional">Exceptional</option>
-            <option value="eliminated">Eliminated</option>
+            <option value="research">Needs Research</option><option value="possible">Possible</option>
+            <option value="strong">Strong</option><option value="priority">Priority</option>
+            <option value="exceptional">Exceptional</option><option value="eliminated">Eliminated</option>
           </select>
         </div>
-        <div class="form-group"><label class="form-label">Favorite ❤️</label>
-          <select class="form-select" id="f-favorite">
-            <option value="no">No</option><option value="yes">Yes</option>
-          </select>
+        <div class="form-group"><label class="form-label">Save as Favorite</label>
+          <select class="form-select" id="f-favorite"><option value="no">No</option><option value="yes">Yes &#10084;</option></select>
         </div>
       </div>
     </div>
-
-  </div><!-- modal-body -->
+  </div>
   <div class="modal-footer">
     <button class="btn btn-ghost" onclick="closeModal('prop-modal')">Cancel</button>
-    <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteProperty()" style="display:none;">Delete</button>
+    <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteProperty()" style="display:none;">Delete Property</button>
     <button class="btn btn-primary" onclick="saveProperty()">Save Property</button>
   </div>
 </div>
@@ -683,19 +607,19 @@ a:hover { text-decoration: underline; }
 
 <!-- NOTE MODAL -->
 <div class="modal-overlay" id="note-modal">
-<div class="modal" style="max-width:480px;">
+<div class="modal" style="max-width:500px;">
   <div class="modal-header">
     <span class="modal-title">Add Research Note</span>
-    <button class="modal-close" onclick="closeModal('note-modal')">×</button>
+    <button class="modal-close" onclick="closeModal('note-modal')" aria-label="Close">&#215;</button>
   </div>
   <div class="modal-body">
-    <div class="form-group" style="margin-bottom:12px;">
+    <div class="form-group" style="margin-bottom:14px;">
       <label class="form-label">Property (optional)</label>
       <select class="form-select" id="note-prop"></select>
     </div>
     <div class="form-group">
       <label class="form-label">Note</label>
-      <textarea class="form-textarea" id="note-text" style="min-height:100px;" placeholder="Research findings, observations, links..."></textarea>
+      <textarea class="form-textarea" id="note-text" style="min-height:110px;" placeholder="Research findings, observations, links..."></textarea>
     </div>
   </div>
   <div class="modal-footer">
